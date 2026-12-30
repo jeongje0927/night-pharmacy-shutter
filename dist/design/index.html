@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>디자인 노트 — 밤약국 셔터의 철제 셔터와 초록 십자가</title>
+<meta name="description" content="밤약국 셔터의 디자인 원칙: 밤 아스팔트·철제 셔터·열린 약국만 켜지는 초록 십자가와 형광등색, Pretendard, 320~1440px 반응형, 첫 화면 제로 입력.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://night-pharmacy-shutter.vercel.app/design/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="밤약국 셔터">
+<meta property="og:title" content="디자인 노트 — 밤약국 셔터의 철제 셔터와 초록 십자가">
+<meta property="og:description" content="밤약국 셔터의 디자인 원칙: 밤 아스팔트·철제 셔터·열린 약국만 켜지는 초록 십자가와 형광등색, Pretendard, 320~1440px 반응형, 첫 화면 제로 입력.">
+<meta property="og:url" content="https://night-pharmacy-shutter.vercel.app/design/">
+<meta property="og:image" content="https://night-pharmacy-shutter.vercel.app/og/design.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="디자인 노트 — 밤약국 셔터의 철제 셔터와 초록 십자가">
+<meta name="twitter:description" content="밤약국 셔터의 디자인 원칙: 밤 아스팔트·철제 셔터·열린 약국만 켜지는 초록 십자가와 형광등색, Pretendard, 320~1440px 반응형, 첫 화면 제로 입력.">
+<meta name="twitter:image" content="https://night-pharmacy-shutter.vercel.app/og/design.png">
+<meta name="theme-color" content="#090c0d">
+<link rel="preload" as="font" type="font/otf" href="/assets/fonts/Pretendard-Regular.otf" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="alternate" type="text/calendar" title="밤약국 셔터 주간 측정 알림" href="/ics/measure.ics">
+
+
+</head>
+<body data-page="design">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="xcross" aria-hidden="true"></span><span>밤약국 셔터</span></a>
+    <nav aria-label="주요 메뉴">
+      <a href="/found/">발견</a>
+      <a href="/how/">방법</a>
+      <a href="/design/" aria-current="page">디자인</a>
+      <a href="/ics/measure.ics">주간 알림 .ics</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap doc">
+  <nav class="crumb" aria-label="위치"><a href="/">밤약국 셔터</a> / <span>디자인</span></nav>
+  <p class="kicker" style="margin-top:20px">디자인 노트</p>
+  <h1>표가 아니라 <em style="font-style:normal;color:var(--green-hi)">셔터</em>다</h1>
+  <p style="margin-top:14px">밤 10시 이후 약국은 대부분 문을 닫습니다. 닫힌 약국은 철제 셔터가 내려와 있고, 문을 연 곳만 초록 십자가 켜집니다. 시간 슬라이더를 밀면 셔터가 실제로 내려가고 올라갑니다. 순위표·대시보드·채팅창이 아니라 <b>밤 거리의 한 줄</b>을 보여 줍니다.</p>
+
+  <h2>물리적 메타포 — 셔터</h2>
+  <ul class="bul">
+    <li>약국 앞면은 <b>상단 셔터 박스 → 슬랫(철제 줄) 셔터 → 불 켜진 약국 안</b> 순서로 겹쳐 있습니다. 셔터는 <code>translateY(-101%)</code>로 박스 안으로 말려 올라갑니다.</li>
+    <li>문을 연 약국: 초록 십자가 빛나고, 안쪽에 따뜻한 형광등색(<code>#ffd28a</code>)이 켜지며, 약 선반 실루엣과 &lsquo;OPEN · 01:00까지&rsquo;가 보입니다.</li>
+    <li>닫힌 약국: 회색 슬랫이 내려와 있고 십자가를 끕니다. 주소·길찾기 버튼도 숨기고 &lsquo;닫힘&rsquo;만 남깁니다.</li>
+    <li>슬라이더를 21:00 → 22:00 → 23:00 → 00:00 → 01:00으로 밀면 상태가 바뀐 약국의 셔터가 0.62초에 걸쳐 올라가거나 내려옵니다. 소리(WebAudio로 합성한 금속 &lsquo;덜컥&rsquo;)는 버튼을 눌렀을 때만 켜집니다.</li>
+  </ul>
+
+  <h2>팔레트</h2>
+  <ul class="bul">
+    <li><b>밤 아스팔트</b> <code>#090c0d</code>·<code>#111718</code> — 미색 종이 글자 <code>#efe9da</code>.</li>
+    <li><b>약국 초록</b> <code>#0f8a5f</code> / 빛 <code>#3fd49a</code> — 열린 곳에만.</li>
+    <li><b>형광등</b> <code>#ffd28a</code>·<code>#fff1d0</code> — 열린 가게 안쪽에만.</li>
+    <li><b>셔터 회색</b> <code>#333d41</code>·<code>#1d2426</code> — 닫힌 곳.</li>
+    <li>보라·파랑 그라데이션, 유리 상자, 색 띠 카드, 이모지 남발은 쓰지 않습니다.</li>
+  </ul>
+
+  <h2>타이포그래피 · 레이아웃</h2>
+  <ul class="bul">
+    <li>한국어 <b>Pretendard</b>(Regular/Medium, 자체 호스팅)를 기본으로, 시간·숫자는 고정폭 숫자(tabular-nums)로 흔들리지 않게 했습니다.</li>
+    <li>폭 <b>320px~1440px</b>에서 가로 넘침 0px. 버튼·칩·입력 최소 높이 40px, 슬라이더 손잡이 26px.</li>
+    <li>모바일에서는 약국 앞면이 세로로 쌓이고, 데스크톱에서는 밤 거리처럼 가로로 늘어섭니다.</li>
+    <li><code>prefers-reduced-motion</code>이면 셔터 애니메이션을 끕니다. 슬라이더는 키보드 좌우 키로도 움직입니다.</li>
+  </ul>
+
+  <h2>첫 화면과 접근성</h2>
+  <ul class="bul">
+    <li>입력 0개로 기본 시나리오(<b>서울 강남구 · 목요일 · 23:00 · 두통</b>)가 서버 HTML에 이미 들어 있습니다. 자바스크립트가 없어도 셔터 상태·문 연 곳·AI 추천·현실의 구멍 수치를 읽을 수 있습니다.</li>
+    <li>지역·요일·증상·시간을 바꾸면 셔터·개수·AI 추천·출처 링크가 즉시 바뀌고, 주소창 쿼리(<code>?r=서울-강남구&amp;d=4&amp;t=23:00&amp;s=headache</code>)에도 반영됩니다.</li>
+    <li>지역 페이지 <code>/r/…</code>, 증상 페이지 <code>/s/…</code>, 질문 페이지 <code>/q/…</code>마다 고유 제목·설명·OG 이미지를 둡니다. 모든 데이터 옆에 측정 주(2026-12-27 주 측정)와 GenRank.com 원문 링크가 있습니다.</li>
+  </ul>
+  <p class="src-line">실측 감사(폭 7종 × 페이지 10종, 가로 넘침·버튼 높이·콘솔 오류)는 <code>docs/phone-check.md</code>에 기록합니다.</p>
+</main>
+<script src="/assets/data.js"></script>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div><b>밤약국 셔터</b><br>밤 10시 이후 문을 연 공공심야약국과 AI가 추천한 상비약을 나란히 보는 도구.</div>
+      <div><b>측정</b><br>GenRank.com API v2 · 2026-12-27 주 측정 · 방법론 v7.3<br>공공심야약국 공개 데이터 12개 출처</div>
+      <div><b>안내</b><br>의료 행위가 아닌 공공데이터 안내입니다. 방문 전 약국에 전화로 운영 여부를 확인하세요. 위급하면 119, 야간 상담은 1339(또는 129).</div>
+      <div><b>더 보기</b><br><a href="/found/">현실의 구멍</a> · <a href="/how/">데이터·방법</a> · <a href="/design/">디자인 노트</a> · <a href="/ics/measure.ics">주간 측정 알림</a></div>
+    </div>
+    <p class="fine">GenRank 순위·답변 원문은 GenRank.com이 2026-12-27 주에 측정한 값입니다. 공공심야약국 정보는 지자체·국립중앙의료원(대한약사회) 공개 데이터를 출처·기준일과 함께 표시하며, 데이터 기준일 이후 변경되었을 수 있습니다. 이 화면의 숫자는 <code>data/snapshot.json</code> 한 곳에서만 읽습니다.</p>
+  </div>
+</footer>
+</body>
+</html>

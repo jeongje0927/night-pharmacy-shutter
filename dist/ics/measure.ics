@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//night-pharmacy-shutter//KO
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:night-pharmacy-weekly-20270103@night-pharmacy-shutter
+DTSTAMP:20261230T222610Z
+DTSTART;TZID=Asia/Seoul:20270103T190000
+DTEND;TZID=Asia/Seoul:20270103T193000
+RRULE:FREQ=WEEKLY;BYDAY=SU;COUNT=12
+SUMMARY:밤약국 셔터 — 새 주간 측정 확인
+DESCRIPTION:GenRank.com 새 측정 주(매주 일요일 시작)가 반영됐는지 확인하고, 내 동네 공공심야약국 셔터를 다시 엽니다. 직전 측정 주: 2026-12-27.
+URL:https://night-pharmacy-shutter.vercel.app/
+BEGIN:VALARM
+TRIGGER:-PT10M
+ACTION:DISPLAY
+DESCRIPTION:밤약국 셔터 새 측정 확인
+END:VALARM
+END:VEVENT
+END:VCALENDAR

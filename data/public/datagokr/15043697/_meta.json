@@ -1,0 +1,16 @@
+{
+ "pk": "15043697",
+ "page_url": "https://www.data.go.kr/data/15043697/fileData.do",
+ "dataNm": "제주특별자치도_공공심야약국현황_20260905",
+ "origFileNm": "제주특별자치도_공공심야약국현황_20260905.csv",
+ "ext": "csv",
+ "atchFileId": "FILE_000000007675822",
+ "fileDetailSn": "1",
+ "row_count": "6",
+ "provider": "제주특별자치도",
+ "updt": "2026-09-15 17:10:01.000",
+ "regist": "2026-09-15 17:10:01.000",
+ "fetched_at": "2026-12-31T06:11:52+09:00",
+ "file": "/workspace/work_night_pharmacy/data/public/datagokr/15043697/제주특별자치도_공공심야약국현황_20260905.csv",
+ "bytes": 808
+}

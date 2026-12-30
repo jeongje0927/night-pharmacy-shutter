@@ -1,0 +1,16 @@
+{
+ "pk": "15155784",
+ "page_url": "https://www.data.go.kr/data/15155784/fileData.do",
+ "dataNm": "서울특별시 중구_공공심야약국_20261208",
+ "origFileNm": "서울특별시 중구_공공심야약국_20261208.csv",
+ "ext": "csv",
+ "atchFileId": "FILE_000000007788084",
+ "fileDetailSn": "1",
+ "row_count": "2",
+ "provider": "서울특별시 중구",
+ "updt": "2026-12-10 10:37:01.000",
+ "regist": "2025-12-04 09:28:31.000",
+ "fetched_at": "2026-12-31T06:12:13+09:00",
+ "file": "/workspace/work_night_pharmacy/data/public/datagokr/15155784/서울특별시_중구_공공심야약국_20261208.csv",
+ "bytes": 441
+}

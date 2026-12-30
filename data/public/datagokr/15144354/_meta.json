@@ -1,0 +1,16 @@
+{
+ "pk": "15144354",
+ "page_url": "https://www.data.go.kr/data/15144354/fileData.do",
+ "dataNm": "경상남도 김해시_공공심야약국 현황_20260904",
+ "origFileNm": "경상남도 김해시_공공심야약국 현황_20260904.csv",
+ "ext": "csv",
+ "atchFileId": "FILE_000000007677442",
+ "fileDetailSn": "1",
+ "row_count": "2",
+ "provider": "경상남도 김해시",
+ "updt": "2026-09-16 13:12:18.000",
+ "regist": "2026-09-16 13:12:18.000",
+ "fetched_at": "2026-12-31T06:12:10+09:00",
+ "file": "/workspace/work_night_pharmacy/data/public/datagokr/15144354/경상남도_김해시_공공심야약국_현황_20260904.csv",
+ "bytes": 302
+}

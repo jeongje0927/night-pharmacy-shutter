@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://night-pharmacy-shutter.vercel.app/sitemap.xml

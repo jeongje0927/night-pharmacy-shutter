@@ -1,0 +1,16 @@
+{
+ "pk": "15102457",
+ "page_url": "https://www.data.go.kr/data/15102457/fileData.do",
+ "dataNm": "경기도 파주시_공공심야약국_20260907",
+ "origFileNm": "경기도 파주시_공공심야약국_20260907.csv",
+ "ext": "csv",
+ "atchFileId": "FILE_000000007654462",
+ "fileDetailSn": "1",
+ "row_count": "5",
+ "provider": "경기도 파주시",
+ "updt": "2026-09-07 15:24:01.000",
+ "regist": "2022-07-19 16:53:59.000",
+ "fetched_at": "2026-12-31T06:11:59+09:00",
+ "file": "/workspace/work_night_pharmacy/data/public/datagokr/15102457/경기도_파주시_공공심야약국_20260907.csv",
+ "bytes": 2040
+}

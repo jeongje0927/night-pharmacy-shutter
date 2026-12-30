@@ -1,0 +1,16 @@
+{
+ "pk": "15085049",
+ "page_url": "https://www.data.go.kr/data/15085049/fileData.do",
+ "dataNm": "인천광역시_공공 심야 약국 현황_20260228",
+ "origFileNm": "인천광역시_공공 심야 약국 현황_20260228.csv",
+ "ext": "csv",
+ "atchFileId": "FILE_000000007658304",
+ "fileDetailSn": "1",
+ "row_count": "35",
+ "provider": "인천광역시",
+ "updt": "2026-09-16 15:33:11.000",
+ "regist": "2026-03-16 13:05:31.000",
+ "fetched_at": "2026-12-31T06:11:56+09:00",
+ "file": "/workspace/work_night_pharmacy/data/public/datagokr/15085049/인천광역시_공공_심야_약국_현황_20260228.csv",
+ "bytes": 2723
+}
