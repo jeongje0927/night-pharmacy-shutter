@@ -6,6 +6,8 @@
 GenRank.com 개발 트랙(0158 교체) 신작 **「밤약국 셔터」** 1단계: 실측 검증 + MVP 프로토타입.
 GenRank.com API v2의 실제 응답 원문(측정 주 **2026-12-27**, 방법론 **v7.3**, AI 6곳)과 공공심야약국 공개 데이터(**259곳 · 143개 시군구 · 12개 출처**)를 정적으로 렌더(SSG)한 사이트입니다.
 
+**라이브**: https://night-pharmacy-shutter.vercel.app (Vercel · 정적 `dist/` 167페이지, [GitHub](https://github.com/jeongje0927/night-pharmacy-shutter))
+
 ---
 
 ## 이 서비스 아니면 모를 사실 (실측)
@@ -207,5 +209,5 @@ work_night_pharmacy/
 - **공공심야약국 전국 최신 통합 목록은 없음**: 2026 지자체 최신본 45개 시군구 + 2024-01 대한약사회 전국 목록 165곳. 2024년 정보는 바뀌었을 수 있어 기준일을 노출하고 전화 확인을 안내.
 - **E-Gen 심야운영약국 전국 CSV**는 이 환경에서 연결 불가(timeout)로 쓰지 않았고, data.go.kr 전국 약국 OpenAPI는 인증키가 필요해 미사용.
 - 공휴일 운영·실시간 영업 여부는 데이터에 없어 요일·시각 계산만 합니다.
-- **이번 단계에서 하지 않은 것**: GitHub push, Vercel 배포, genrank.com 제출, 브라우저 도구 사용. (`PUBLIC_BASE_URL` 기본값은 배포 전 placeholder)
-- 다음 단계 후보: GitHub 새 저장소(`night-pharmacy-shutter`) 생성 → Vercel 배포(정적 `dist/` + `api/`에 `app.py`의 `/api/refresh` 이식) → 시연 영상 → 0158 교체 제출.
+- **아직 하지 않은 것**: genrank.com 제출, 시연 영상의 외부(YouTube) 업로드.
+- **배포**: GitHub `jeongje0927/night-pharmacy-shutter`(public) → Vercel 프로젝트 `night-pharmacy-shutter`(Preset Other · `vercel.json`의 `outputDirectory: dist` · `trailingSlash: true`). GitHub main에 푸시하면 Vercel이 `dist/`를 그대로 프로덕션으로 재배포합니다. `data/refresh_status.json`은 빌드 시각 스냅샷일 뿐이며, 주간 갱신은 로컬에서 `tools/weekly_refresh.py` 실행 후 `dist/`를 커밋하는 방식입니다(`/api/refresh`는 로컬 `app.py` 전용).
