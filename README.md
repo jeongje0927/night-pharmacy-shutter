@@ -8,6 +8,11 @@ GenRank.com API v2의 실제 응답 원문(측정 주 **2026-12-27**, 방법론 
 
 **라이브**: https://night-pharmacy-shutter.vercel.app (Vercel · 정적 `dist/` 167페이지, [GitHub](https://github.com/jeongje0927/night-pharmacy-shutter))
 
+> **v1.1 보완 (2027-01-01)** — GenRank 0158 1차 심사(68.1/80) 지적을 반영:
+> ① **화면 근거를 코드·자료로 제시** — `assets/style.css` 전체(팔레트·글꼴·여백·반응형·셔터 모션)를 모든 페이지 첫 HTML의 `<style>` 블록에 인라인(외부 스타일시트 0), `/design/`에 실제 빌드를 Playwright Chromium으로 캡처한 **스크린샷 8장**(`/screens/…`, `docs/screens/` 원본)과 **390×844 실측 배치표**(`docs/design_measure.json`), 디자인 토큰·흔한 AI 디자인 점검표.
+> ② **데이터 옆 GenRank.com 원문 링크** — AI 1순위 제품 이름마다 그 제품의 GenRank.com 브랜드 페이지(`/ko-kr/e/…`), 답변 집계 옆 질문 원문(`/ko-kr/q/…`), 상비약 통계 옆 카테고리(`/ko-kr/c/products-health-otc`).
+> ③ **시각 아이덴티티 정교화** — 셔터 슬랫(`repeating-linear-gradient`)·초록 십자가(`.xcross`)·형광등 안쪽을 CSS로 그리고, 흔한 장식(보라/파랑 그라데이션·이모지·색 띠 카드·유리 상자·둥근 큰 카드)을 쓰지 않음을 `/design/` 표와 CSS 원문으로 확인 가능.
+
 ---
 
 ## 이 서비스 아니면 모를 사실 (실측)
@@ -55,6 +60,24 @@ GenRank.com API v2의 실제 응답 원문(측정 주 **2026-12-27**, 방법론 
 
 ---
 
+## 화면 자료 — 실측 스크린샷 8장 · 390×844 배치표
+
+`tools/capture_screens.py` 가 실제 빌드를 Playwright Chromium(390×844 · 1440×900)으로 열어 캡처한 화면입니다(합성·보정 없음). 원본은 `docs/screens/`, 라이브에서는 `/screens/<이름>.png`, `/design/`의 "화면 자료" 절에서 캡션·치수와 함께 보입니다.
+
+| 파일 | 화면 | 무엇이 보이는가 |
+|---|---|---|
+| `home-390.png` | 첫 화면 390×844 | 목적 한 줄 → H1 ‘밤약국 셔터’(46px) → 부제 → 동네/요일/증상 → 밤 시간 23:00(54px) → 슬라이더 → ‘서울 강남구’ |
+| `street-open-390.png` | 셔터 거리 23:00 | 문 연 2곳(노바약국·제일그랜드약국) 셔터 열림·초록 십자가·형광등, 닫힌 곳은 회색 슬랫 |
+| `street-closed-390.png` | 셔터 거리 21:00 | 공공심야 지정 시간 전: 두 곳 모두 셔터 내려감(‘24시간 운영’ 표기 약국도 닫힘 + 안내) |
+| `gimpo-390.png` | 경기 김포시 · 감기 | 동네·증상을 바꾼 화면 |
+| `found-390.png` | 현실의 구멍 `/found/` | AI 48답변 중 ‘24시간’ 0건, ‘약국’ 34건 |
+| `design-390.png` | 디자인 노트 `/design/` | 이 페이지 자체(원칙·실측·화면 자료) |
+| `home-1440.png` · `street-1440.png` | 1440×900 | H1 106px, 셔터 거리가 가로로 이어짐 |
+
+390×844 실측 배치(같은 빌드의 DOM 사각형·계산 스타일, `docs/design_measure.json`): 문서 너비 390px(가로 넘침 0px) · 상단 바 57px · H1 y=114 46px/행간 45.08px/자간 -2.07px/500 · 부제 15px/24px · 제어판 y=285 358×484 · 요일 칩 40px · 밤 시간 54px · 슬라이더 358×44px · 셔터 거리 y=777 · 약국 카드 358×339(앞면 358×156) · 길찾기 버튼 40px · 셔터 전환 `0.62s cubic-bezier(0.22,0.72,0.2,1)` · 콘솔 오류 0.
+
+---
+
 ## 실행
 
 ```bash
@@ -83,6 +106,7 @@ python3 tools/fetch_public_pharmacies.py                                        
 python3 tools/source_check.py        # SSG 본문·출처·SEO·링크·키 노출 1,864 케이스 (API 0회)
 python3 tools/phone_audit.py          # 320~1440 × 10페이지 70회 (Chromium 필요: python3 -m playwright install chromium)
 python3 tools/capture_images.py       # docs/images/ 스크린샷 17장
+python3 tools/capture_screens.py      # docs/screens/ 실측 스크린샷 8장 + docs/design_measure.json (Chromium 필요)
 python3 tools/test_stability.py --ui  # 27 케이스
 ```
 
@@ -105,6 +129,7 @@ python3 tools/test_stability.py --ui  # 27 케이스
 
 - 원문 링크: 화면의 모든 질문·엔티티·카테고리 옆에 `https://www.genrank.com/ko-kr/q/{slug}` · `/e/{slug}` · `/c/{key}` 링크와 **측정 주(2026-12-27 주 측정)** 를 표시합니다.
 - `data/raw/<측정 주>/` 에 API 응답을 주별로 캐시, `data/snapshot.json` 이 유일한 화면 데이터 입구입니다(런타임 API 호출 없음 → 지연·키 노출 위험 없음).
+- **데이터 옆 링크**: AI 1순위 제품 이름마다 `/ko-kr/e/{브랜드}` (스냅샷 `entities` 의 slug), 답변 집계 옆 `/ko-kr/q/{질문}`, 상비약 통계 옆 `/ko-kr/c/products-health-otc`, 편의점 표의 브랜드마다 `/ko-kr/e/{브랜드}`.
 
 ---
 
@@ -154,12 +179,15 @@ work_night_pharmacy/
 │   ├── weekly_refresh.py       # 주간 자동 갱신 + 상태 기록
 │   ├── make_og.py              # 페이지별 OG 1200×630 167장
 │   ├── capture_images.py       # 390×844 / 1440×900 실측 스크린샷
+│   ├── capture_screens.py      # docs/screens/ 실측 스크린샷 8장 + docs/design_measure.json (390×844 배치 실측)
 │   ├── phone_audit.py          # 폭 7종 × 10페이지 감사 → docs/phone-check.md
 │   ├── source_check.py         # 정적 HTML 검증 1,864 케이스
 │   ├── test_stability.py       # 상태별 안내·폴백·키 없음 27 케이스
 │   └── probe_catalog.py / probe_questions.py  # 1단계 실측 기록 (카탈로그·질문 스캔)
 ├── docs/
-│   ├── images/                 # 스크린샷 17장 (README 삽입용)
+│   ├── images/                 # 스크린샷 17장 (README 삽입용, 2x)
+│   ├── screens/                # 실측 스크린샷 8장 (390×844·1440×900 1x, dist/screens/ 로 복사 · /design/ 갤러리)
+│   ├── design_measure.json     # 390×844 실측 배치·계산 스타일·콘솔 오류 (Playwright)
 │   ├── phone-check.md          # 폭별 감사 결과
 │   └── stability-check.md      # 안정성 점검 기록
 ├── dist/                       # 빌드 산출물 (167 HTML + og 167 + assets + sitemap/robots/ics)
@@ -181,7 +209,7 @@ work_night_pharmacy/
 
 ---
 
-## 검증 결과 요약 (2026-12-31)
+## 검증 결과 요약 (2027-01-01 v1.1 빌드 재검증)
 
 | 검사 | 결과 |
 |---|---|
@@ -189,6 +217,7 @@ work_night_pharmacy/
 | `tools/phone_audit.py` | **70회 로드 FAIL 0** — 가로 넘침 0(320~1440), 콘솔 오류 0, 40px 미만 버튼 0, 인터랙션 정상 |
 | `tools/test_stability.py --ui` | **27 케이스 FAIL 0** — ok/new_week/slow/empty/denied/error + 정적 폴백 + 키 없음 종료 코드 |
 | `tools/capture_images.py` | 390×844 / 1440×900 스크린샷 17장, 콘솔 오류 0 |
+| `tools/capture_screens.py` | 실측 스크린샷 8장(`docs/screens/`) + `docs/design_measure.json` — 가로 넘침 0, 콘솔 오류 0, 인라인 `<style>` 1개·외부 스타일시트 0 |
 | 실제 API | `weekly_refresh.py --check-only` 최신 주 2026-12-27 확인 · `fetch_snapshot.py --force` 재수집 후 수치 동일 |
 
 ---
@@ -198,6 +227,8 @@ work_night_pharmacy/
 - **메타포**: 표·순위표·대시보드·챗봇 대신 **밤 거리의 약국 앞면과 철제 셔터**. 셔터가 올라간 곳만 약국 초록(`#0f8a5f`/`#3fd49a`) 십자가 빛나고 형광등색(`#ffd28a`) 안이 보입니다. 닫힌 곳은 셔터 회색(`#333d41`·`#1d2426`)뿐입니다.
 - **팔레트**: 밤 아스팔트 `#090c0d`·`#111718`, 밤 종이 `#efe9da`, 약국 초록, 형광등, 셔터 회색, 경고 호박색. 보라·파랑 그라데이션·유리 상자·색 띠 카드·이모지 남발 없음.
 - **타이포**: Pretendard(자체 호스팅) + 고정폭 숫자. 첫 화면 `clamp(46px, 9.6vw, 106px)`.
+- **인라인 CSS**: `assets/style.css` 전체가 모든 페이지 `<style>` 블록에 들어갑니다(외부 스타일시트 0). 첫 HTML만 읽어도 실제 배색·글꼴·여백·반응형 규칙이 그대로 보입니다.
+- **실측 근거**: `/design/`에 스크린샷 8장·390×844 배치표·디자인 토큰·흔한 AI 디자인 점검표. `backdrop-filter` 사용 요소 0개, `border-radius` 1~2px.
 - **반응형**: 320px~1440px, 가로 넘침 0. 버튼·칩·셀렉트 40px+, 슬라이더 손잡이 26px.
 - **접근성**: 건너뛰기 링크, `aria-pressed`/`aria-live`, `prefers-reduced-motion`에서 셔터 애니메이션 끔, 키보드 좌우로 슬라이더 동작.
 

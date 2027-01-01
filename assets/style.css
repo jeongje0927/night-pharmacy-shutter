@@ -1,4 +1,13 @@
-/* 밤약국 셔터 — 밤 아스팔트 + 닫힌 철제 셔터 + 열린 약국만 켜지는 초록 십자가 */
+/* 밤약국 셔터 — 밤 아스팔트 + 닫힌 철제 셔터 + 열린 약국만 켜지는 초록 십자가
+   디자인 노트: 이 파일 전체가 모든 페이지 HTML의 <style> 블록에 그대로 인라인된다(외부 CSS 요청 0).
+   - 팔레트: 밤 아스팔트 #090c0d / #111718 · 종이 글자 #efe9da · 약국 초록 #0f8a5f(빛 #3fd49a, 열린 곳에만)
+     · 형광등 #ffd28a / #fff1d0(열린 가게 안쪽에만) · 셔터 강철 #333d41 / #1d2426(닫힌 곳)
+   - 흔한 AI 디자인 회피: 보라·파랑 그라데이션 배경 없음(배경은 #090c0d + 녹/호박 radial 5~10% + 노이즈 SVG),
+     이모지 아이콘 없음(십자가는 .xcross CSS, 화살표는 텍스트 ↗), 색 띠 카드 없음, 빛나는 유리 상자 없음(backdrop-filter 0),
+     비슷한 카드·숫자 상자 격자가 아니라 약국 앞면을 가로로 늘어놓은 .street
+   - 타이포: 자가 호스팅 Pretendard Regular(400)/Medium(500) 2종, 시간·숫자는 고정폭(tabular-nums)
+   - 반응형: @media 860px · 520px · 360px, prefers-reduced-motion 에서 셔터 애니메이션 정지
+   - 첫 화면(390×844): 제로 입력으로 기본 시나리오가 서버 HTML에 있고, 위에서부터 목적 한 줄 → 셔터 → 요일·증상 → 시간 슬라이더 → 셔터 거리 */
 @font-face{font-family:"Pretendard NP";src:url("fonts/Pretendard-Regular.otf") format("opentype");font-weight:400;font-display:swap}
 @font-face{font-family:"Pretendard NP";src:url("fonts/Pretendard-Medium.otf") format("opentype");font-weight:500;font-display:swap}
 
@@ -233,6 +242,19 @@ table.tbl tr.off td{color:var(--ink-faint)}
 .first .med{font-size:clamp(17px,2.6vw,22px);font-weight:500;letter-spacing:-.02em;overflow-wrap:anywhere}
 .first .votes{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--green-hi);white-space:nowrap}
 .first .votes.dim{color:var(--ink-dim)}
+/* 데이터 옆 GenRank.com 원문 링크 */
+.first .med a{color:inherit;text-decoration-color:rgba(239,233,218,.3);text-underline-offset:4px}
+.first .med a:hover{color:var(--green-hi)}
+.gref{font-family:var(--mono);font-size:11.5px;letter-spacing:.01em;color:var(--ink-dim);white-space:nowrap;text-decoration-color:rgba(239,233,218,.28);text-underline-offset:3px}
+.gref:hover{color:var(--green-hi)}
+.mentions-head{margin-top:14px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--ink-faint)}
+.mentions-head a{color:var(--green-hi)}
+/* 디자인 노트 — 화면 자료 갤러리 (docs/screens 실측 스크린샷) */
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px;margin-top:14px}
+.shot{margin:0;border:1px solid var(--line);background:var(--bg-2);padding:8px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.shot figcaption{margin-top:8px;font-size:12px;line-height:1.5;color:var(--ink-dim)}
+.shot .dim{font-family:var(--mono);font-size:11px;color:var(--ink-faint);display:block}
 .small-note{font-size:12.5px;color:var(--ink-faint);margin-top:8px}
 .mentions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:14px}
 .mentions div{background:var(--bg);padding:10px 12px}

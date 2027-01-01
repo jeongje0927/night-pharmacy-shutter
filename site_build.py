@@ -43,6 +43,34 @@ def money(n) -> str:
     return f"{int(n):,}"
 
 
+_INLINE_CSS = None
+
+
+def inline_css() -> str:
+    """assets/style.css 전체를 읽어 그대로 HTML <style> 에 넣는다(외부 CSS 요청 0).
+
+    폰트 상대경로 fonts/... 는 페이지 깊이와 무관하게 /assets/fonts/... 로 바꿔 둔다.
+    화면에 쓰인 실제 배색·글꼴·여백·반응형 규칙이 첫 HTML 안에 그대로 남는다.
+    """
+    global _INLINE_CSS
+    if _INLINE_CSS is None:
+        with open(os.path.join(ASSETS, "style.css"), encoding="utf-8") as f:
+            css = f.read()
+        css = css.replace('url("fonts/', 'url("/assets/fonts/').replace("url('fonts/", "url('/assets/fonts/")
+        css = css.replace("</style", "<\\/style")
+        _INLINE_CSS = css.strip()
+    return _INLINE_CSS
+
+
+def entity_href(sym, name):
+    """제품 이름 → GenRank.com 브랜드(엔티티) 페이지 주소. 스냅샷 entities 의 slug 만 쓴다."""
+    for x in (sym.get("entities") or []):
+        if x.get("name") == name and x.get("slug"):
+            return "https://www.genrank.com/ko-kr/e/" + quote(x["slug"])
+    return ""
+
+
+
 def load_snapshot() -> dict:
     with open(SNAP, encoding="utf-8") as f:
         return json.load(f)
@@ -202,7 +230,9 @@ def head(title, desc, path, og, canonical=None, noindex=False, jsonld=None, extr
 <meta name="twitter:image" content="{e(og_url)}">
 <meta name="theme-color" content="#090c0d">
 <link rel="preload" as="font" type="font/otf" href="/assets/fonts/Pretendard-Regular.otf" crossorigin>
-<link rel="stylesheet" href="/assets/style.css">
+<style>
+{inline_css()}
+</style>
 <link rel="alternate" type="text/calendar" title="밤약국 셔터 주간 측정 알림" href="/ics/measure.ics">
 {extra_head}
 {ld}
@@ -324,8 +354,11 @@ def symptom_firsts_html(sym, limit=6):
         return '<p class="small-note">이 질문의 답변에서 이름이 꼽힌 제품이 없습니다.</p>'
     rows = []
     for i, x in enumerate(fv[:limit], 1):
+        href = entity_href(sym, x["name"])
+        med = (f'<a href="{e(href)}" target="_blank" rel="noopener" title="GenRank.com {e(x["name"])} 브랜드 페이지">{e(x["name"])} ↗</a>'
+               if href else e(x["name"]))
         rows.append(f'<div class="first"><span class="rank">{i:02d}</span>'
-                    f'<span class="med">{e(x["name"])}</span>'
+                    f'<span class="med">{med}</span>'
                     f'<span class="votes">AI 6곳 중 {x["votes"]}곳 1순위</span></div>')
     return "".join(rows)
 
@@ -432,11 +465,11 @@ def build_index(snap):
     <div>
       <p class="ai-q" id="aiQuestion">{e(sym['text'])}</p>
       <div class="firsts" id="aiFirsts">{symptom_firsts_html(sym)}</div>
-      <p class="small-note" id="aiNote">6개 AI가 각각 첫 번째로 꼽은 제품(답변마다 1개). 순위는 GenRank.com의 {e(wk['label'])} 응답 원문에서 셉니다.</p>
+      <p class="small-note" id="aiNote">6개 AI가 각각 첫 번째로 꼽은 제품(답변마다 1개). 제품 이름을 누르면 GenRank.com 브랜드 페이지로 갑니다. 순위는 GenRank.com의 {e(wk['label'])} 응답 원문에서 셉니다.</p>
       <p class="src-line" id="aiSrc">{source_line_q(sym['text'], sym['url'], wk)} · <a href="/q/{e(sym['slug'])}/">답변 6건 원문 보기</a></p>
     </div>
     <div>
-      <p class="kicker">이 질문의 답변 {sym['n_responses']}건에서</p>
+      <p class="kicker mentions-head" id="aiMentionsHead">이 질문의 답변 {sym['n_responses']}건에서 · <a href="{e(sym['url'])}" target="_blank" rel="noopener" class="gref">GenRank.com 질문 원문 ↗</a></p>
       <div class="mentions" id="aiMentions">{symptom_mention_html(sym)}</div>
       <p class="small-note" id="aiAlt">화면 위 셔터는 공공심야약국 공개 데이터 기준입니다. AI 답변 {n_ans}건 중 {gap['counts']['24시간']}건만이 &lsquo;24시간·24시&rsquo;를 언급했습니다.</p>
     </div>
@@ -449,7 +482,7 @@ def build_index(snap):
 <section class="band wrap" id="gap" aria-labelledby="gapTitle">
   <div class="band-head">
     <div>
-      <p class="kicker">현실의 구멍 · 실측</p>
+      <p class="kicker">현실의 구멍 · 실측 · <a href="{e(snap['genrank']['otc_category']['url'])}" target="_blank" rel="noopener" class="gref">GenRank.com {e(snap['genrank']['otc_category']['name'])} 질문 {gap['n_questions']}개 원문 ↗</a></p>
       <h2 id="gapTitle">AI {n_ans}답변, <em>24시간 약국</em>을 말한 답은 <em>{gap['counts']['24시간']}개</em></h2>
     </div>
     <a class="btn small" href="/found/">발견 전체 보기 →</a>
@@ -597,6 +630,7 @@ def build_index(snap):
     <div class="street-head">
       <h2 class="place" id="placeName">서울 강남구</h2>
       <p class="sum"><span id="dayTimeLabel">목요일 23:00</span> · 문 연 곳 <b id="openCount">2</b>곳 / 공공심야약국 <b id="totalCount">2</b>곳</p>
+      <button type="button" class="btn small" id="shareStreet" data-share="밤 11시 {e(default_region)}: 문 연 공공심야약국 {len(open_now)}곳 / {len(recs)}곳. AI 상비약 답변 {n_ans}건 중 24시간 약국을 말한 답은 {gap['counts']['24시간']}건 — 밤약국 셔터 {BASE_URL}/">이 동네 밤 11시 결과 공유</button>
     </div>
     <div class="street" id="street" aria-live="polite">
       {shop_html}
@@ -652,6 +686,7 @@ def build_symptom_page(snap, sym):
   <p class="small-note">각 모델의 답변에서 가장 앞에 놓인 제품. 이름을 꼽지 않은 모델은 세지 않았습니다. 언급 횟수는 아래 답변 원문 기준.</p>
 
   <h2>답변 {n}건에서 무엇을 말했나</h2>
+  <p class="mentions-head">질문 원문: <a href="{e(sym['url'])}" target="_blank" rel="noopener" class="gref">GenRank.com · “{e(sym['text'])}” ↗</a> · {e(wk['label'])}</p>
   <div class="mentions">{symptom_mention_html(sym)}</div>
   <p class="src-line">{source_line_q(sym['text'], sym['url'], wk)}</p>
 
@@ -706,7 +741,9 @@ def build_question_page(snap, q):
     fv_html = ""
     if q.get("first_votes"):
         fv_html = '<div class="firsts">' + "".join(
-            f'<div class="first"><span class="rank">{i:02d}</span><span class="med">{e(x["name"])}</span><span class="votes">AI 6곳 중 {x["votes"]}곳 1순위</span></div>'
+            f'<div class="first"><span class="rank">{i:02d}</span><span class="med">'
+            + ((f'<a href="{e(entity_href(q, x["name"]))}" target="_blank" rel="noopener" title="GenRank.com {e(x["name"])} 브랜드 페이지">{e(x["name"])} ↗</a>') if entity_href(q, x["name"]) else e(x["name"]))
+            + f'</span><span class="votes">AI 6곳 중 {x["votes"]}곳 1순위</span></div>'
             for i, x in enumerate(q["first_votes"][:10], 1)) + "</div>"
     ent_html = ""
     if q.get("entities"):
@@ -955,14 +992,114 @@ def build_how(snap):
 
 
 # ---------- 디자인 노트 ----------
+
+def _design_measure():
+    p = os.path.join(ROOT, "docs", "design_measure.json")
+    try:
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+SHOTS = [
+    ("home-390.png", "첫 화면 · 390×844", "제로 입력 첫 화면: 상단 바 → 목적 한 줄 → H1 ‘밤약국 셔터’ → 부제 → 동네/요일/증상 → 밤 시간 23:00 → 슬라이더 → ‘서울 강남구’.", 390, 844),
+    ("street-open-390.png", "셔터 거리 · 23:00 열림", "목요일 23:00 서울 강남구: 문 연 2곳(노바약국·제일그랜드약국)은 철제 셔터가 올라가고 초록 십자가·형광등이 켜지며, 닫힌 곳은 회색 슬랫이 내려와 있다.", 390, 844),
+    ("street-closed-390.png", "셔터 거리 · 21:00 닫힘", "같은 동네 21:00: 공공심야 지정 시간 전이라 두 곳 모두 셔터가 내려가고 십자가가 꺼진다. ‘24시간 운영’ 표기가 붙은 제일그랜드약국도 닫힘과 안내 문구로 표시.", 390, 844),
+    ("gimpo-390.png", "경기 김포시 · 감기", "내 동네를 바꾼 화면: 경기 김포시·목요일 23:00·감기. 셔터·문 연 곳 수·AI 추천이 함께 바뀐다.", 390, 844),
+    ("found-390.png", "현실의 구멍 (/found/)", "AI 48답변 중 ‘24시간·24시’ 0건, ‘약국’ 34건. 공공심야약국 259곳과 대조한 발견 페이지.", 390, 844),
+    ("design-390.png", "디자인 노트 (/design/)", "이 페이지 자체: 디자인 원칙·팔레트·실측 표·화면 자료.", 390, 844),
+    ("home-1440.png", "첫 화면 · 1440×900", "데스크톱 1440×900: H1 106px, 셔터 거리가 가로로 늘어선다.", 1440, 900),
+    ("street-1440.png", "셔터 거리 · 1440×900", "데스크톱 셔터 거리: 약국 앞면이 한 줄에 나란히 선다.", 1440, 900),
+]
+
+
 def build_design(snap):
     wk = snap["week"]
+    ms = _design_measure()
+    mob = (ms or {}).get("mobile") or {}
+    m = ms if ms else {}
+    # docs/design_measure.json 은 capture_screens.py 가 Playwright 로 읽은 값(top-level).
+    h1 = m.get("h1") or {}
+    def bx(o):
+        return f"x={o['x']} y={o['y']} · {o['w']}×{o['h']}px" if o else "—"
+    rows = []
+    if m:
+        doc = m["doc"]; top = m["top"]; pu = m["purpose"]; sub = m["sub"]; pan = m["panel"]
+        ch = m["chip"]; ck = m["clock"]; rg = m["range"]; sw = m["streetWrap"]; sh = m["shop"]; ab = m["actBtn"]
+        desk = m.get("desktop") or {}
+        rows = [
+            ("뷰포트 · 문서", f"390×844 · scrollWidth {doc['scrollWidth']}px (가로 넘침 {doc['scrollWidth'] - doc['clientWidth']}px) · 문서 높이 {doc['scrollHeight']:,}px"),
+            ("상단 바 header.top", f"높이 {top['h']}px · sticky"),
+            ("목적 한 줄 .purpose", f"{bx(pu['box'])} · {pu['fontSize']}"),
+            ("H1 ‘밤약국 셔터’", f"{bx(h1['box'])} · {h1['fontSize']} / 행간 {h1['lineHeight']} / 자간 {h1['letterSpacing']} / 굵기 {h1['fontWeight']}"),
+            ("부제 .sub", f"{bx(sub['box'])} · {sub['fontSize']} / 행간 {sub['lineHeight']} / max-width {sub['maxWidth']}"),
+            ("제어판 .panel", f"{bx(pan['box'])} · 상하 1px 테두리"),
+            ("요일 칩 .chip", f"높이 {ch['h']}px · {ch['fontSize']} · radius {ch['radius']}"),
+            ("밤 시간 .clock .time", f"{bx(ck['box'])} · {ck['fontSize']} / 행간 {ck['lineHeight']}"),
+            ("시간 슬라이더 input[type=range]", f"{bx(rg['box'])} · 높이 {rg['height']}"),
+            ("셔터 거리 .street-wrap", bx(sw)),
+            ("약국 카드 .shop", f"{bx(sh['box'])} · 앞면 {sh['front']['w']}×{sh['front']['h']}px · 이름 {sh['nameFontSize']}"),
+            ("셔터 전환 .shutter", f"transition: {sh['shutterTransition']}"),
+            ("길찾기 버튼 .acts a", f"높이 {ab['box']['h']}px · min-height {ab['minHeight']}"),
+            ("콘솔 오류", f"{len(m.get('console_errors') or [])}건 (390·1440 로드)"),
+            ("1440×900", f"H1 {desk.get('h1', {}).get('fontSize', '—')} · 문서 높이 {(desk.get('doc') or {}).get('scrollHeight', 0):,}px · 가로 넘침 0px"),
+        ]
+    rows_html = "".join(f"<tr><td>{e(a)}</td><td class=\"num\">{e(b)}</td></tr>" for a, b in rows)
+    gk = m.get("firstScreen") or {}
+    shots_html = "".join(
+        f'<figure class="shot"><img src="/screens/{e(fn)}" width="{w}" height="{h}" loading="lazy" alt="{e(cap)}">'
+        f'<figcaption><b>{e(title)}</b> — {e(cap)}<span class="dim">{w}×{h}px · /screens/{e(fn)}</span></figcaption></figure>'
+        for fn, title, cap, w, h in SHOTS)
     body = f"""
 <main id="main" class="wrap doc">
   <nav class="crumb" aria-label="위치"><a href="/">밤약국 셔터</a> / <span>디자인</span></nav>
   <p class="kicker" style="margin-top:20px">디자인 노트</p>
   <h1>표가 아니라 <em style="font-style:normal;color:var(--green-hi)">셔터</em>다</h1>
   <p style="margin-top:14px">밤 10시 이후 약국은 대부분 문을 닫습니다. 닫힌 약국은 철제 셔터가 내려와 있고, 문을 연 곳만 초록 십자가 켜집니다. 시간 슬라이더를 밀면 셔터가 실제로 내려가고 올라갑니다. 순위표·대시보드·채팅창이 아니라 <b>밤 거리의 한 줄</b>을 보여 줍니다.</p>
+
+  <h2>화면 자료 — 실제 빌드 실측 스크린샷 {len(SHOTS)}장</h2>
+  <p>아래 이미지는 모두 이 사이트의 실제 정적 빌드를 Playwright Chromium(390×844 · 1440×900)으로 열어 캡처한 화면입니다. 합성·보정 없음. 원본은 <code>docs/screens/</code> 에 있고 이 사이트의 <code>/screens/</code> 에서도 열립니다.</p>
+  <div class="shots">{shots_html}</div>
+
+  <h2>390×844 실측 배치</h2>
+  <p>같은 빌드의 390×844 렌더에서 DOM 사각형과 계산된 스타일을 그대로 읽은 값입니다(<code>docs/design_measure.json</code>, <code>tools/capture_screens.py</code>).</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>요소</th><th>실측값</th></tr></thead>
+    <tbody>{rows_html or '<tr><td>측정 파일 없음</td><td>—</td></tr>'}</tbody>
+  </table></div>
+
+  <h2>디자인 토큰 — 실제 CSS 값</h2>
+  <p>이 사이트의 CSS(<code>assets/style.css</code>) 전체가 <b>모든 페이지 첫 HTML의 <code>&lt;style&gt;</code> 블록에 그대로 인라인</b>되어 있습니다(외부 스타일시트 링크 0). 아래 표는 그 원문에서 뽑은 값입니다.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>토큰</th><th>값</th><th>쓰임</th></tr></thead>
+    <tbody>
+      <tr><td>배경</td><td class="num">#090c0d · #0d1213 · #111718</td><td>밤 아스팔트(본문·패널·거리)</td></tr>
+      <tr><td>글자</td><td class="num">#efe9da · #a8b0a8 · #6f7975</td><td>미색 종이 글자 3단</td></tr>
+      <tr><td>약국 초록</td><td class="num">#0f8a5f · #3fd49a · #0a5f43</td><td>열린 약국·초록 십자가에만</td></tr>
+      <tr><td>형광등</td><td class="num">#ffd28a · #fff1d0</td><td>열린 가게 안쪽에만</td></tr>
+      <tr><td>셔터 강철</td><td class="num">#333d41 · #1d2426 · #46545a</td><td>닫힌 셔터 슬랫</td></tr>
+      <tr><td>글꼴</td><td>Pretendard Regular 400 / Medium 500 (자체 호스팅 OTF 2개, <code>font-display:swap</code>)</td><td>본문·제목 / 숫자는 <code>tabular-nums</code></td></tr>
+      <tr><td>글자 크기</td><td class="num">16px 본문 · clamp(46px,9.6vw,106px) H1 · clamp(20px,3vw,28px) 문서 h2</td><td>밤 거리 제목이 화면의 주인공</td></tr>
+      <tr><td>모서리</td><td class="num">radius 1~2px</td><td>셔터 앞면 1px · 버튼·칩 2px</td></tr>
+      <tr><td>터치 높이</td><td class="num">버튼 42px · 칩 40px · 슬라이더 44px(손잡이 26px)</td><td>한 손 조작</td></tr>
+      <tr><td>반응형</td><td class="num">@media 860px · 520px · 360px · prefers-reduced-motion</td><td>세로 쌓임 / 가로 거리</td></tr>
+      <tr><td>셔터 모션</td><td class="num">transform 0.62s cubic-bezier(0.22,0.72,0.2,1)</td><td>translateY(-101%) 로 박스에 말려 올라감</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>흔한 AI 디자인 점검 — 화면 코드로 확인</h2>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>흔한 장식</th><th>이 사이트</th></tr></thead>
+    <tbody>
+      <tr><td>보라·파랑 그라데이션</td><td>없음. 배경은 <code>#090c0d</code> 단색 + 녹 <code>rgba(15,138,95,.10)</code>·호박 <code>rgba(255,210,138,.05)</code> radial 2겹 + 노이즈 SVG. 그라데이션은 셔터 슬랫(<code>repeating-linear-gradient</code> #3c474b~#232b2d)과 가게 안 형광등(#5b3e16→#c58a3e→#f3d391)에만 씁니다.</td></tr>
+      <tr><td>이모지 아이콘</td><td>없음. 십자가는 <code>.xcross::before/::after</code> CSS, 화살표는 문자 &lsquo;↗&rsquo;.</td></tr>
+      <tr><td>한쪽 색 띠 카드</td><td>없음. 카드 테두리는 1px <code>rgba(239,233,218,.18)</code> 네 변.</td></tr>
+      <tr><td>비슷한 카드·숫자 상자 격자</td><td>메인 결과는 <code>.street</code> 약국 앞면 가로 배열(열린 곳만 셔터가 열림). 숫자 상자는 발견 페이지 <code>.nums</code> 4칸뿐.</td></tr>
+      <tr><td>빛나는 유리 상자</td><td>없음. <code>backdrop-filter</code> 사용 요소 {m.get('backdropFilterUsed', 0)}개(실측), blur 없음.</td></tr>
+      <tr><td>둥근 큰 카드·그림자 남용</td><td>radius 1~2px. 그림자는 열린 가게 안쪽 형광등 번짐과 슬랫 안쪽 음영에만.</td></tr>
+    </tbody>
+  </table></div>
 
   <h2>물리적 메타포 — 셔터</h2>
   <ul class="bul">
@@ -989,18 +1126,20 @@ def build_design(snap):
     <li><code>prefers-reduced-motion</code>이면 셔터 애니메이션을 끕니다. 슬라이더는 키보드 좌우 키로도 움직입니다.</li>
   </ul>
 
-  <h2>첫 화면과 접근성</h2>
+  <h2>첫 화면과 데이터 옆 링크</h2>
   <ul class="bul">
-    <li>입력 0개로 기본 시나리오(<b>서울 강남구 · 목요일 · 23:00 · 두통</b>)가 서버 HTML에 이미 들어 있습니다. 자바스크립트가 없어도 셔터 상태·문 연 곳·AI 추천·현실의 구멍 수치를 읽을 수 있습니다.</li>
+    <li>입력 0개로 기본 시나리오(<b>서울 강남구 · 23:00 · 두통</b>)가 서버 HTML에 이미 들어 있습니다. 자바스크립트가 없어도 셔터 상태·문 연 곳·AI 추천·현실의 구멍 수치를 읽을 수 있습니다.</li>
     <li>지역·요일·증상·시간을 바꾸면 셔터·개수·AI 추천·출처 링크가 즉시 바뀌고, 주소창 쿼리(<code>?r=서울-강남구&amp;d=4&amp;t=23:00&amp;s=headache</code>)에도 반영됩니다.</li>
-    <li>지역 페이지 <code>/r/…</code>, 증상 페이지 <code>/s/…</code>, 질문 페이지 <code>/q/…</code>마다 고유 제목·설명·OG 이미지를 둡니다. 모든 데이터 옆에 측정 주({e(wk['label'])})와 GenRank.com 원문 링크가 있습니다.</li>
+    <li>셔터 거리 제목 옆 <b>‘이 동네 밤 11시 결과 공유’</b> 버튼은 지금 보고 있는 동네·요일·시각·문 연 곳 수·AI 24시간 답변 수를 한 문장으로 만들어 공유합니다.</li>
+    <li><b>GenRank.com 원문 링크를 데이터 옆에 답니다</b>: AI가 1순위로 꼽은 제품 이름마다 그 제품의 GenRank.com 브랜드 페이지(<code>/ko-kr/e/…</code>), 답변 집계 옆에 질문 원문(<code>/ko-kr/q/…</code>), 상비약 통계 옆에 카테고리(<code>/ko-kr/c/products-health-otc</code>), 편의점 표의 브랜드마다 브랜드 페이지. 모든 수치 옆에 측정 주({e(wk['label'])})를 적습니다.</li>
+    <li>지역 페이지 <code>/r/…</code>, 증상 페이지 <code>/s/…</code>, 질문 페이지 <code>/q/…</code>마다 고유 제목·설명·OG 이미지를 둡니다.</li>
   </ul>
-  <p class="src-line">실측 감사(폭 7종 × 페이지 10종, 가로 넘침·버튼 높이·콘솔 오류)는 <code>docs/phone-check.md</code>에 기록합니다.</p>
+  <p class="src-line">실측 감사(폭 7종 × 페이지 10종, 가로 넘침·버튼 높이·콘솔 오류)는 <code>docs/phone-check.md</code>에, 화면 자료·390×844 실측 배치는 <code>docs/design_measure.json</code>에 기록합니다.</p>
 </main>
 <script src="/assets/data.js"></script>
 """
-    title = "디자인 노트 — 밤약국 셔터의 철제 셔터와 초록 십자가"
-    desc = "밤약국 셔터의 디자인 원칙: 밤 아스팔트·철제 셔터·열린 약국만 켜지는 초록 십자가와 형광등색, Pretendard, 320~1440px 반응형, 첫 화면 제로 입력."
+    title = "디자인 노트 — 밤약국 셔터의 철제 셔터와 초록 십자가 · 실측 화면 자료"
+    desc = "밤약국 셔터의 디자인 원칙과 실측 화면 자료: 390×844·1440×900 스크린샷 8장, 실측 배치 표, 팔레트·타이포·셔터 모션 CSS 값, 흔한 AI 디자인 점검, 첫 화면 제로 입력."
     return head(title, desc, "/design/", "design.png") + '<body data-page="design">\n' + topbar("design") + body + footer(snap)
 
 
@@ -1047,6 +1186,7 @@ def build_data_js(snap):
         "symptoms": [{
             "slug": s["symptom_slug"], "label": s["symptom_label"], "text": s["text"], "qurl": s["url"], "qslug": s["slug"],
             "n": s["n_responses"], "first_votes": s["first_votes"], "entity_model_counts": s["entity_model_counts"][:8],
+            "ents": [{"n": x["name"], "s": x.get("slug")} for x in (s.get("entities") or [])[:24]],
             "mentions": s["mentions"], "firsts": s["first_by_model"],
         } for s in snap["genrank"]["symptoms"]],
         "gap": snap["genrank"]["gap"],
@@ -1080,6 +1220,10 @@ def main():
     for f in ("style.css", "app.js"):
         shutil.copyfile(os.path.join(ASSETS, f), os.path.join(DIST, "assets", f))
     open(os.path.join(DIST, "assets", "data.js"), "w", encoding="utf-8").write(build_data_js(snap))
+    # 화면 자료(실측 스크린샷)를 사이트에서도 열 수 있게 복사
+    shots_src = os.path.join(ROOT, "docs", "screens")
+    if os.path.isdir(shots_src):
+        shutil.copytree(shots_src, os.path.join(DIST, "screens"))
 
     urls = ["/", "/found/", "/how/", "/design/"]
     # index

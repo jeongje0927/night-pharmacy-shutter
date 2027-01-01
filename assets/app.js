@@ -210,6 +210,12 @@
     document.getElementById("defScenario").textContent = STATE.region + " · " + DAYS[STATE.dow] + "요일 · " + (SLOT_LABELS[STATE.slot] === "23:00" ? "밤 11시" : SLOT_LABELS[STATE.slot]);
     var dot = document.getElementById("purposeDot");
     if (dot) dot.className = open.length ? "dot" : "dot off";
+    var ssBtn = document.getElementById("shareStreet");
+    if (ssBtn) {
+      var gap24 = (D.gap && D.gap.counts) ? D.gap.counts["24시간"] : 0;
+      var gapN = (D.gap && D.gap.n_answers) ? D.gap.n_answers : 0;
+      ssBtn.setAttribute("data-share", SLOT_LABELS[STATE.slot] + " " + STATE.region + "(" + DAYS[STATE.dow] + "요일): 문 연 공공심야약국 " + open.length + "곳 / " + recs.length + "곳. AI 상비약 답변 " + gapN + "건 중 24시간 약국을 말한 답은 " + gap24 + "건 — 밤약국 셔터 " + (D.base || location.origin) + "/");
+    }
 
     if (unk.length) {
       unknownBox.innerHTML = '<p class="unknown-box"><b>확인 필요</b> — ' +
@@ -275,6 +281,11 @@
   }
 
   /* ---------- AI 추천 영역 ---------- */
+  function entHref(s, name) {
+    var arr = s.ents || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].n === name && arr[i].s) return "https://www.genrank.com/ko-kr/e/" + encodeURIComponent(arr[i].s);
+    return "";
+  }
   function renderAI() {
     var s = symptomBySlug(STATE.symptom);
     document.getElementById("aiQuestion").textContent = s.text;
@@ -283,11 +294,17 @@
     if (!fv.length) fh = '<p class="small-note">이 질문의 답변에서 이름이 꼽힌 제품이 없습니다.</p>';
     else {
       fv.slice(0, 6).forEach(function (x, i) {
-        fh += '<div class="first"><span class="rank">' + (i + 1 < 10 ? "0" : "") + (i + 1) + '</span><span class="med">' + esc(x.name) +
+        var href = entHref(s, x.name);
+        var med = href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" title="GenRank.com ' + esc(x.name) + ' 브랜드 페이지">' + esc(x.name) + ' ↗</a>' : esc(x.name);
+        fh += '<div class="first"><span class="rank">' + (i + 1 < 10 ? "0" : "") + (i + 1) + '</span><span class="med">' + med +
           '</span><span class="votes">AI 6곳 중 ' + x.votes + '곳 1순위</span></div>';
       });
     }
     document.getElementById("aiFirsts").innerHTML = fh;
+    var mh = document.getElementById("aiMentionsHead");
+    if (mh) mh.innerHTML = '이 질문의 답변 ' + s.n + '건에서 · <a href="' + esc(s.qurl) + '" target="_blank" rel="noopener" class="gref">GenRank.com 질문 원문 ↗</a>';
+    var note = document.getElementById("aiNote");
+    if (note) note.textContent = '6개 AI가 각각 첫 번째로 꼽은 제품(답변마다 1개). 제품 이름을 누르면 GenRank.com 브랜드 페이지로 갑니다. 순위는 GenRank.com의 ' + D.week.label + ' 응답 원문에서 셉니다.';
     var m = s.mentions, n = s.n;
     var cells = [
       [m["약국"] + "/" + n, "답변에서 ‘약국’ 언급", m["약국"] ? "good" : ""],
