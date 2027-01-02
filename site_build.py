@@ -249,10 +249,10 @@ def topbar(current=""):
   <div class="wrap">
     <a class="brand" href="/"><span class="xcross" aria-hidden="true"></span><span>밤약국 셔터</span></a>
     <nav aria-label="주요 메뉴">
+      {a("/night/", "밤의 셔터", "night")}
       {a("/found/", "발견", "found")}
       {a("/how/", "방법", "how")}
       {a("/design/", "디자인", "design")}
-      {a("/ics/measure.ics", "주간 알림 .ics", "ics")}
     </nav>
   </div>
 </header>
@@ -267,8 +267,9 @@ def footer(snap):
       <div><b>밤약국 셔터</b><br>밤 10시 이후 문을 연 공공심야약국과 AI가 추천한 상비약을 나란히 보는 도구.</div>
       <div><b>측정</b><br>GenRank.com API v2 · {e(wk['label'])} · 방법론 v{e(wk['methodology_version'])}<br>공공심야약국 공개 데이터 {len(snap['public']['sources'])}개 출처</div>
       <div><b>안내</b><br>의료 행위가 아닌 공공데이터 안내입니다. 방문 전 약국에 전화로 운영 여부를 확인하세요. 위급하면 119, 야간 상담은 1339(또는 129).</div>
-      <div><b>더 보기</b><br><a href="/found/">현실의 구멍</a> · <a href="/how/">데이터·방법</a> · <a href="/design/">디자인 노트</a> · <a href="/ics/measure.ics">주간 측정 알림</a></div>
+      <div><b>더 보기</b><br><a href="/night/">밤의 셔터(전국 259곳)</a> · <a href="/found/">현실의 구멍</a> · <a href="/how/">데이터·방법</a> · <a href="/design/">디자인 노트</a> · <a href="/ics/measure.ics">주간 측정 알림 .ics</a></div>
     </div>
+    <p class="fine">화면 실측 근거(390×844): 가로 넘침 0px · H1 46px · 터치 40px+ · 콘솔 오류 0 — 스크린샷 {len(SHOTS)}장과 배치표는 <a href="/design/">/design/</a>에 있습니다.</p>
     <p class="fine">GenRank 순위·답변 원문은 GenRank.com이 {e(wk['start'])} 주에 측정한 값입니다. 공공심야약국 정보는 지자체·국립중앙의료원(대한약사회) 공개 데이터를 출처·기준일과 함께 표시하며, 데이터 기준일 이후 변경되었을 수 있습니다. 이 화면의 숫자는 <code>data/snapshot.json</code> 한 곳에서만 읽습니다.</p>
   </div>
 </footer>
@@ -443,6 +444,8 @@ def build_index(snap):
 
     missing_districts = sum(1 for d in snap["public"]["districts"] if not any(is_open(r, DEFAULT["dow"], 23 * 60) for r in pharmacies_in(snap, d["name"])))
     total_open_thu23 = sum(1 for r in snap["public"]["pharmacies"] if is_open(r, DEFAULT["dow"], 23 * 60))
+    nat_counts = {k: sum(1 for r in snap["public"]["pharmacies"] if is_open(r, DEFAULT["dow"], SLOT_MIN[k])) for k in (0, 2, 4, 6, 8)}
+    zero_01 = sum(1 for d in snap["public"]["districts"] if not any(is_open(r, DEFAULT["dow"], 60) for r in pharmacies_in(snap, d["name"])))
 
     shop_html = "".join(shop_card(r, DEFAULT["dow"], SLOT_MIN[DEFAULT["slot"]], TODAY_DOW) for r in recs)
     unk_html = ""
@@ -488,6 +491,7 @@ def build_index(snap):
     <a class="btn small" href="/found/">발견 전체 보기 →</a>
   </div>
   <p class="lead2">상비약 질문 {gap['n_questions']}개를 AI {gap['n_models']}곳에 물은 답변 <b>{n_ans}건</b>에서, &lsquo;약국&rsquo;은 <b>{gap['counts']['약국']}번</b> 나왔지만 약국이 <b>지금 열었는지</b>를 알려 준 답은 <b>{gap['counts']['닫힌 약국 대안']}건</b>(모두 편의점 안전상비의약품 안내)뿐입니다. 같은 시각 공공심야약국 공개 데이터에서 밤 11시(목)에 불이 켜진 약국은 전국 <b>{total_open_thu23}곳</b>, 시군구 {len(snap['public']['districts'])}곳 중 <b>{missing_districts}곳</b>은 0곳입니다.</p>
+  <p class="lead2">같은 데이터를 21:00부터 01:00까지 전국으로 펼치면 — 21:00 <b>{nat_counts[0]}곳</b> → 22:00 <b>{nat_counts[2]}곳</b> → 23:00 <b>{nat_counts[4]}곳</b> → 00:00 <b>{nat_counts[6]}곳</b> → 01:00 <b>{nat_counts[8]}곳</b>. 새벽 1시에는 {len(snap['public']['districts'])}개 시군구 중 <b>{zero_01}곳</b>이 0곳입니다. <a class="link" href="/night/">밤의 셔터 — 전국 {gp['n_pharmacies']}곳 셔터 판 보기 →</a></p>
   <div class="nums" role="list">
     <div class="n" role="listitem"><span class="who">답변에서 &ldquo;약국&rdquo;</span><span class="num">{gap['counts']['약국']}<span class="den">/{n_ans}</span></span><p>{gap['counts']['약국']/n_ans*100:.1f}%가 약국에서 사라고 말합니다.</p></div>
     <div class="n hi" role="listitem"><span class="who">약국이 닫혔을 때 대안</span><span class="num">{gap['counts']['닫힌 약국 대안']}<span class="den">/{n_ans}</span></span><p>야간·휴일에 약국이 닫혔을 때 편의점을 언급한 답.</p></div>
@@ -926,11 +930,240 @@ def build_found(snap):
     return head(title, desc, "/found/", "found.png") + '<body data-page="found">\n' + topbar("found") + body + footer(snap)
 
 
+# ---------- 밤의 셔터 (/night/) — 전국 259곳 셔터 ----------
+def national_open(snap, dow, slot_idx):
+    m = SLOT_MIN[slot_idx]
+    return [r for r in snap["public"]["pharmacies"] if is_open(r, dow, m)]
+
+
+def _prov_order(snap):
+    provs = []
+    for d in snap["public"]["districts"]:
+        if d["province"] not in provs:
+            provs.append(d["province"])
+    return provs
+
+
+def _district_slug_of(snap, province, district):
+    for d in snap["public"]["districts"]:
+        if d["province"] == province and d["district"] == district:
+            return d["slug"]
+    return None
+
+
+def build_night(snap):
+    wk = snap["week"]
+    gp = snap["public"]["stats"]
+    gap = snap["genrank"]["gap"]
+    P = snap["public"]["pharmacies"]
+    districts = snap["public"]["districts"]
+    dow = DEFAULT["dow"]
+    slot = DEFAULT["slot"]
+    open_now = national_open(snap, dow, slot)
+    open_ids = {r["id"] for r in open_now}
+    counts = [len(national_open(snap, dow, k)) for k in range(9)]
+    c21, c22, c23, c00, c01 = counts[0], counts[2], counts[4], counts[6], counts[8]
+    zero_now = sum(1 for d in districts if not any(is_open(r, dow, SLOT_MIN[slot]) for r in pharmacies_in(snap, d["name"])))
+    zero_21 = sum(1 for d in districts if not any(is_open(r, dow, 21 * 60) for r in pharmacies_in(snap, d["name"])))
+    zero_01 = sum(1 for d in districts if not any(is_open(r, dow, 60) for r in pharmacies_in(snap, d["name"])))
+    late = [r for r in P if is_open(r, dow, 60)]
+    provs = _prov_order(snap)
+    prov_rows = []
+    for pv in provs:
+        recs = [r for r in P if r["province"] == pv]
+        op = sum(1 for r in recs if is_open(r, dow, SLOT_MIN[slot]))
+        zd = sum(1 for d in districts if d["province"] == pv and not any(is_open(r, dow, SLOT_MIN[slot]) for r in pharmacies_in(snap, d["name"])))
+        prov_rows.append(f'<tr data-prov="{e(pv)}"><td>{e(pv)}</td><td class="num">{len(recs)}</td><td class="num n-open">{op}</td><td class="num n-zero">{zd}</td></tr>')
+    order = {pv: i for i, pv in enumerate(provs)}
+    wall_recs = sorted(P, key=lambda r: (order.get(r["province"], 99), r["district"], r["name"]))
+    tiles = "".join(
+        f'<span class="nshop{" open" if r["id"] in open_ids else ""}" data-id="{e(r["id"])}" title="{e(r["name"])} · {e(district_key(r["province"], r["district"]))} · {e(r.get("hours_text") or "")}"></span>'
+        for r in wall_recs)
+    day_chips = "".join(
+        f'<button type="button" class="chip" data-dow="{i}" aria-pressed="{"true" if i == dow else "false"}">{DAY_NAMES[i]}</button>'
+        for i in DAY_ORDER)
+    tl = [(0, "21:00", c21), (2, "22:00", c22), (4, "23:00", c23), (6, "00:00", c00), (8, "01:00", c01)]
+    tl_rows = "".join(f'<tr data-slot="{k}" class="{"on" if k == slot else ""}"><td>{lbl}</td><td class="num">{c}</td><td class="num">{c / gp["n_pharmacies"] * 100:.1f}%</td></tr>' for k, lbl, c in tl)
+    late_items = []
+    for r in late:
+        dslug = _district_slug_of(snap, r["province"], r["district"])
+        loc = f'<a href="/r/{quote(dslug)}/">{e(district_key(r["province"], r["district"]))}</a>' if dslug else e(district_key(r["province"], r["district"]))
+        tel = (r.get("phone") or "").strip()
+        tel_html = f' · <a href="tel:{e(tel.replace(" ", ""))}">{e(tel)}</a>' if tel else ""
+        late_items.append(f'<li><b>{e(r["name"])}</b> — {loc} · {e(r.get("address") or "")} · {e(r.get("hours_text") or "")}{tel_html}</li>')
+    late_html = "".join(late_items) or '<li>이 요일 01:00에 문을 연 공공심야약국이 없습니다.</li>'
+    otc_url = snap["genrank"]["otc_category"]["url"]
+    body = f"""
+<main id="main" class="wrap doc night">
+  <nav class="crumb" aria-label="위치"><a href="/">밤약국 셔터</a> / <span>밤의 셔터</span></nav>
+  <p class="kicker" style="margin-top:20px">전국 공공심야약국 {gp['n_pharmacies']}곳 · {gp['n_districts']}개 시군구 · 21:00 → 01:00</p>
+  <h1>밤의 셔터 — <em style="font-style:normal;color:var(--green-hi)">{DAY_NAMES[dow]}요일 21:00 {c21}곳</em>, <em style="font-style:normal;color:var(--green-hi)">22:00 {c22}곳</em>, <em style="font-style:normal;color:var(--amber)">01:00 {c01}곳</em></h1>
+  <p style="margin-top:14px">전국 공공심야약국 공개 데이터 {gp['n_pharmacies']}곳(출처 {gp['n_sources']}개, 기준일 {e(snap['public']['sources'][0]['basis_date'])}~2024-01-04)의 철제 셔터를 30분 간격으로 한 화면에서 내려 봅니다. 문을 여는 시각은 22:00에 몰려 있고, <b>새벽 1시에 불이 켜진 곳은 {c01}곳</b>뿐입니다 — {gp['n_districts']}개 시군구 중 <b>{zero_01}곳</b>은 0곳입니다.</p>
+
+  <div class="panel night-panel" role="group" aria-label="전국 셔터 시각 바꾸기">
+    <div class="ctl-row"><span class="ctl-label">요일</span><div class="chips" id="nDayChips" role="group" aria-label="요일">{day_chips}</div></div>
+    <div class="clock">
+      <div class="time"><span class="ampm">전국 밤 시간</span><span id="nTimeLabel">{SLOT_LABELS[slot]}</span></div>
+      <div class="slider-wrap">
+        <input type="range" id="nSlider" min="0" max="8" step="1" value="{slot}" aria-label="전국 시간 슬라이더 (21:00 ~ 01:00)" aria-valuetext="{SLOT_LABELS[slot]}">
+        <div class="ticks" id="nTicks" aria-hidden="true"><span>21:00</span><span>22:00</span><span>23:00</span><span>00:00</span><span>01:00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="night-sum">
+    <span class="kicker">문 연 곳</span>
+    <p class="night-count"><b id="nOpenCount">{c23}</b><span id="nTotalCount"> / {gp['n_pharmacies']}</span>곳 · <span id="nDayTimeLabel">{DAY_NAMES[dow]}요일 {SLOT_LABELS[slot]}</span> · 0곳인 시군구 <b id="nZeroCount">{zero_now}</b> / {gp['n_districts']}</p>
+  </div>
+
+  <h2>전국 셔터 판 — 한 칸이 약국 한 곳</h2>
+  <p class="small-note">초록 십자가 켜진 칸만 지금 문을 연 공공심야약국입니다. 칸에 마우스를 올리면 약국 이름·동네·운영시간이 보입니다. 요일과 시간을 바꾸면 판 전체가 함께 열리고 닫힙니다.</p>
+  <div class="night-wall" id="nightWall" role="img" aria-label="전국 공공심야약국 {gp['n_pharmacies']}곳 셔터 현황">{tiles}</div>
+
+  <h2>21:00부터 01:00까지 — 문 연 약국 수</h2>
+  <div class="tbl-wrap"><table class="tbl night-tl">
+    <thead><tr><th>시각</th><th class="num">문 연 곳</th><th class="num">전체 {gp['n_pharmacies']}곳 대비</th></tr></thead>
+    <tbody id="nTimeline">{tl_rows}</tbody>
+  </table></div>
+  <p class="src-line">같은 날 30분 간격 (21:00·22:00·23:00·00:00·01:00). 공공심야약국 공개 데이터 {gp['n_sources']}개 출처 · 기준일 최신 {e(snap['public']['sources'][0]['basis_date'])} · 시작 시각이 공개되지 않은 {gp['n_start_unknown']}곳은 불을 켜지 않습니다.</p>
+
+  <h2>새벽 1시에 불이 켜진 곳 — {DAY_NAMES[dow]}요일 {len(late)}곳</h2>
+  <ul class="bul" id="nLate">{late_html}</ul>
+  <p class="small-note">01:00 기준({DAY_NAMES[dow]}요일). 30분 뒤 01:30에는 공공심야 지정 시간이 끝나는 곳이 대부분입니다. 방문 전 전화 확인이 필요합니다.</p>
+
+  <h2>AI 6곳은 이 셔터를 알고 있나</h2>
+  <p>GenRank.com {e(wk['label'])} · 방법론 v{e(wk['methodology_version'])}의 상비약 질문 {gap['n_questions']}개 × AI {gap['n_models']}곳 = 답변 {gap['n_answers']}건에서, <b>&lsquo;24시간·24시&rsquo;를 말한 답은 {gap['counts']['24시간']}건</b>, <b>공공심야약국·e-gen·129를 안내한 답도 {gap['counts']['공공심야약국·휴일지킴이·e-gen']}건</b>입니다. 같은 주 공공심야약국 {gp['n_pharmacies']}곳 중 밤 11시에 문 연 곳은 {c23}곳, 새벽 1시엔 {c01}곳입니다. AI는 &lsquo;약국&rsquo;을 {gap['counts']['약국']}번 말했지만, 그 약국이 지금 열었는지는 말하지 않았습니다.</p>
+  <p class="src-line">출처: <a href="{e(otc_url)}" target="_blank" rel="noopener">GenRank.com · {e(snap['genrank']['otc_category']['name'])} 질문 {gap['n_questions']}개 원문 ↗</a> · {e(wk['label'])} · <a href="/found/">발견 페이지에서 전체 내역 →</a> · <a href="/how/">데이터·방법 →</a></p>
+
+  <h2>시도별 — 지금 문 연 곳</h2>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>시도</th><th class="num">공공심야약국</th><th class="num">문 연 곳</th><th class="num">0곳인 시군구</th></tr></thead>
+    <tbody id="nProvBody">{''.join(prov_rows)}</tbody>
+  </table></div>
+  <p class="src-line">공공심야약국 공개 데이터 · {e(wk['label'])}의 AI 답변 원문과 나란히 봅니다. <a href="/">내 동네 셔터 화면으로 →</a> · <a href="/design/">디자인 노트 →</a></p>
+</main>
+<script src="/assets/data.js"></script>
+<script src="/assets/app.js"></script>
+"""
+    title = f"밤의 셔터 — 21:00 {c21}곳, 22:00 {c22}곳, 새벽 1시 {c01}곳 | 밤약국 셔터"
+    desc = (f"전국 공공심야약국 {gp['n_pharmacies']}곳의 셔터를 21:00부터 01:00까지 한 화면에서. {DAY_NAMES[dow]}요일 23:00 {c23}곳, 01:00 {c01}곳({zero_01}개 시군구는 0곳). "
+            f"GenRank.com {wk['start']} 주 측정 AI 6곳 {gap['n_answers']}답변은 ‘24시간’ 약국을 {gap['counts']['24시간']}번 말했습니다.")
+    return (head(title, desc, "/night/", "night.png") + '<body data-page="night">\n' + topbar("night") + body + footer(snap))
+
+
+# ---------- 브랜드 페이지 (/b/<slug>/) ----------
+def build_brand_page(snap, item, rank, total):
+    wk = snap["week"]
+    name = item["name"]
+    slug = item["slug"]
+    gurl = item.get("url") or ("https://www.genrank.com/ko-kr/e/" + quote(slug))
+    rows = []
+    for sym in snap["genrank"]["symptoms"]:
+        fv = next((x for x in (sym.get("first_votes") or []) if x.get("name") == name), None)
+        em = next((x for x in (sym.get("entity_model_counts") or []) if x.get("name") == name), None)
+        if fv or em:
+            rows.append(
+                f'<tr><td><a href="/s/{e(sym["symptom_slug"])}/">{e(sym["symptom_label"])}</a></td>'
+                f'<td>{e(sym["text"])}</td>'
+                f'<td class="num">{fv["votes"] if fv else "—"}</td>'
+                f'<td class="num">{em["models"] if em else "—"}</td>'
+                f'<td><a href="{e(sym["url"])}" target="_blank" rel="noopener">질문 원문 ↗</a></td></tr>')
+    rows_html = "".join(rows) or '<tr><td colspan="5">이번 주 상비약 질문 8개에서는 1순위·언급 집계에 이 브랜드 이름이 오르지 않았습니다.</td></tr>'
+    rank_items = snap["genrank"]["otc_category"]["rankings"]
+    others = "".join(
+        f'<a class="chip" href="/b/{quote(x["slug"])}/">{e(x["name"])}</a>' for x in rank_items if x["slug"] != slug)
+    delta = item.get("delta")
+    if delta is None:
+        delta_txt = "—"
+    elif delta > 0:
+        delta_txt = f"▲ {delta}"
+    elif delta < 0:
+        delta_txt = f"▼ {abs(delta)}"
+    else:
+        delta_txt = "변동 없음"
+    body = f"""
+<main id="main" class="wrap doc">
+  <nav class="crumb" aria-label="위치"><a href="/">밤약국 셔터</a> / <a href="/c/products-health-otc/">일반의약품 및 상비약</a> / <span>{e(name)}</span></nav>
+  <p class="kicker" style="margin-top:20px">GenRank.com 브랜드 · {e(wk['label'])} · 방법론 v{e(wk['methodology_version'])}</p>
+  <h1>{e(name)} — <em style="font-style:normal;color:var(--green-hi)">상비약 브랜드 {rank}위</em></h1>
+  <p style="margin-top:12px">GenRank.com <b>{e(snap['genrank']['otc_category']['name'])}</b> 카테고리(질문 {snap['genrank']['otc_category']['questions_total']}개 · 브랜드 {snap['genrank']['otc_category']['brands']}개)에서 <b>{rank}위 / {total}위</b>, 점수 <b>{item['score']:.1f}</b>, 전주 대비 <b>{delta_txt}</b>.</p>
+  <p><a class="link" href="{e(gurl)}" target="_blank" rel="noopener">GenRank.com · {e(name)} 브랜드 페이지 원문 ↗</a> · <a class="link" href="/c/products-health-otc/">카테고리 순위 전체 →</a></p>
+
+  <h2>AI 6곳 답변에서 이 이름</h2>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>증상</th><th>질문</th><th class="num">1순위 꼽힌 곳</th><th class="num">언급한 AI 모델</th><th>GenRank</th></tr></thead>
+    <tbody>{rows_html}</tbody>
+  </table></div>
+  <p class="src-line">GenRank.com API v2 · {e(wk['label'])} · 방법론 v{e(wk['methodology_version'])} · 상비약 활성 질문 {len(snap['genrank']['symptoms'])}개 × AI {len(snap['models'])}곳 응답 원문 기준. <a href="/found/">발견 페이지 →</a></p>
+
+  <h2>다른 상비약 브랜드</h2>
+  <div class="chips" style="margin-top:12px">{others}</div>
+</main>
+<script src="/assets/data.js"></script>
+"""
+    title = f"{name} — GenRank 상비약 브랜드 {rank}위 · 밤약국 셔터 ({e(wk['start'])} 주)"
+    desc = f"GenRank.com {wk['start']} 주 측정 {snap['genrank']['otc_category']['name']} 카테고리에서 {name} {rank}위(점수 {item['score']:.1f}). AI 6곳 답변에서 1순위·언급 내역과 브랜드 원문 링크."
+    return (head(title, desc, f"/b/{quote(slug)}/", f"brand-{rank:02d}.png")
+            + f'<body data-brand="{e(slug)}">\n' + topbar() + body + footer(snap))
+
+
+# ---------- 카테고리 페이지 (/c/<key>/) ----------
+def build_category_page(snap, cat, kind):
+    wk = snap["week"]
+    rank_rows = "".join(
+        f'<tr><td class="num">{x["rank"]}</td>'
+        + (f'<td><a href="/b/{quote(x["slug"])}/">{e(x["name"])}</a></td>' if kind == "otc" else f'<td>{e(x["name"])}</td>')
+        + f'<td class="num">{x["score"]:.1f}</td><td><a href="{e(x["url"])}" target="_blank" rel="noopener">원문 ↗</a></td></tr>'
+        for x in cat["rankings"])
+    q_html = ""
+    if kind == "otc":
+        q_rows = []
+        for s in snap["genrank"]["symptoms"]:
+            fv = s["first_votes"][0] if s["first_votes"] else None
+            fv_txt = (e(fv["name"]) + " (" + str(fv["votes"]) + "곳)") if fv else "—"
+            q_rows.append(f'<tr><td><a href="/s/{e(s["symptom_slug"])}/">{e(s["symptom_label"])}</a></td>'
+                          f'<td>{e(s["text"])}</td><td class="num">{s["n_responses"]}</td>'
+                          f'<td>{fv_txt}</td>'
+                          f'<td><a href="/q/{e(s["slug"])}/">답변 원문</a> · <a href="{e(s["url"])}" target="_blank" rel="noopener">GenRank ↗</a></td></tr>')
+        q_html = ("<h2>활성 질문 %d개</h2><div class=\"tbl-wrap\"><table class=\"tbl\">"
+                  "<thead><tr><th>증상</th><th>질문</th><th class=\"num\">답변</th><th>1순위</th><th>GenRank</th></tr></thead>"
+                  "<tbody>%s</tbody></table></div>" % (len(snap['genrank']['symptoms']), ''.join(q_rows)))
+    body = f"""
+<main id="main" class="wrap doc">
+  <nav class="crumb" aria-label="위치"><a href="/">밤약국 셔터</a> / <span>카테고리</span> / <span>{e(cat['name'])}</span></nav>
+  <p class="kicker" style="margin-top:20px">GenRank.com 카테고리 · {e(wk['label'])} · 방법론 v{e(wk['methodology_version'])}</p>
+  <h1>{e(cat['name'])} — <em style="font-style:normal;color:var(--green-hi)">질문 {cat['questions_total']}개 · 브랜드 {cat['brands']}개</em></h1>
+  <p style="margin-top:12px">GenRank.com 카테고리 원문 <a class="link" href="{e(cat['url'])}" target="_blank" rel="noopener">/ko-kr/c/{e(cat['key'])} ↗</a>. 이 작품은 이 카테고리의 실제 응답 원문을 스냅샷으로 저장해 화면의 숫자를 만듭니다({e(wk['label'])}).</p>
+  {q_html}
+  <h2>브랜드 순위 상위 {len(cat['rankings'])}곳</h2>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th class="num">순위</th><th>브랜드</th><th class="num">점수</th><th>GenRank</th></tr></thead>
+    <tbody>{rank_rows}</tbody>
+  </table></div>
+  <p class="src-line">GenRank.com API v2 <code>GET /api/v2/categories/{e(cat['key'])}/rankings?language=ko&amp;limit=30</code> · {e(wk['label'])} · 방법론 v{e(wk['methodology_version'])} · <a href="/found/">발견 페이지 →</a> · <a href="/how/">API 경로 전체 →</a></p>
+</main>
+<script src="/assets/data.js"></script>
+"""
+    title = f"{cat['name']} — GenRank 카테고리 순위·질문 {cat['questions_total']}개 | 밤약국 셔터"
+    desc = (f"GenRank.com {wk['start']} 주 측정 {cat['name']} 카테고리. 활성 질문 {cat['questions_total']}개·브랜드 {cat['brands']}개, "
+            f"브랜드 순위 상위 {len(cat['rankings'])}곳과 점수·원문 링크.")
+    return (head(title, desc, f"/c/{cat['key']}/", f"cat-{cat['key']}.png")
+            + f'<body data-cat="{e(cat["key"])}">\n' + topbar() + body + footer(snap))
+
+
 # ---------- 방법 페이지 ----------
 def build_how(snap):
     wk = snap["week"]
     gp = snap["public"]["stats"]
     models = snap["models"]
+    try:
+        rst = json.load(open(os.path.join(ROOT, "data", "refresh_status.json"), encoding="utf-8"))
+    except Exception:
+        rst = {}
+    rst_checked = (rst.get("checked_at") or "—").replace("T", " ")[:19]
+    rst_state = rst.get("state") or "—"
+    rst_week = rst.get("week") or "—"
+    rst_msg = rst.get("message") or "기록 없음"
     model_rows = "".join(f'<tr><td>{e(m["name"])}</td><td>{e(m["provider"])}</td><td class="num">{m["weight"]}</td><td>{e(m["collection"])}</td><td>{"웹검색" if m["web_search"] else "—"}</td></tr>' for m in models)
     ep_rows = "".join(f'<tr><td><code>{e(x)}</code></td></tr>' for x in snap["genrank"]["endpoints"])
     src_rows = "".join(
@@ -971,14 +1204,16 @@ def build_how(snap):
   <h2>스냅샷 갱신과 캐시</h2>
   <ul class="bul">
     <li>원자료는 <code>data/raw/&lt;측정 주&gt;/</code>에 주별로 저장하고, 정규화 결과는 <code>data/snapshot.json</code>에 둡니다. 새 주가 오면 폴더가 하나 늘고 이전 주는 남습니다.</li>
-    <li>자동 갱신: <code>python3 tools/weekly_refresh.py</code> — <code>/runs</code>에서 최신 완료 주를 확인하고, 새 주면 질문·결과·순위를 다시 받고 스냅샷·정적 페이지를 재생성합니다. <code>GENRANK_API_KEY</code>는 환경변수로만 읽습니다.</li>
-    <li>지연·오류·권한 거부·빈 결과일 때: 화면은 저장된 스냅샷을 그대로 보여 주고, 갱신 상태 막대에 각각에 맞는 안내와 <b>재시도</b> 버튼을 띄웁니다(아래에서 실제로 눌러 볼 수 있습니다).</li>
+    <li>자동 갱신: <code>.github/workflows/weekly.yml</code> — GitHub Actions <code>schedule: cron "0 23 * * 0"</code>(매주 월요일 08:00 KST)와 <code>workflow_dispatch</code>. 1) <code>python3 tools/weekly_refresh.py</code>가 <code>/runs</code>에서 최신 완료 주를 확인하고, 2) 새 주면 질문·결과·순위를 다시 받고(<code>tools/fetch_snapshot.py</code>) 스냅샷·정적 페이지·OG를 재생성해 3) 바뀐 파일을 커밋합니다. 저장소 시크릿 <code>GENRANK_API_KEY</code>가 필요하며, 키는 환경변수로만 읽습니다.</li>
+    <li><b>마지막 갱신 확인 기록</b> (<code>data/refresh_status.json</code> · 화면에서 <code>/refresh_status.json</code>): <b>{e(rst_checked)} KST</b> · state <b>{e(rst_state)}</b> · 주 <b>{e(rst_week)}</b> — {e(rst_msg)}</li>
+    <li>지연·오류·권한 거부·빈 결과일 때: 화면은 저장된 스냅샷을 그대로 보여 주고, 갱신 상태 막대에 각각에 맞는 안내와 <b>재시도</b> 버튼을 띄웁니다(아래에서 실제로 눌러 볼 수 있습니다). 정적 호스팅에서는 <code>/refresh_status.json</code>을 읽어 같은 상태를 보여 줍니다.</li>
   </ul>
   <div class="status-bar" id="refreshBar" role="status" aria-live="polite">
     <span class="msg" id="refreshMsg"><b>스냅샷</b> {e(wk['label'])} 기준으로 정적으로 생성되었습니다.</span>
     <button type="button" class="btn small" id="refreshBtn">지금 최신 측정 확인 (재시도)</button>
   </div>
-  <p class="small-note">이 버튼은 <code>/api/refresh</code>를 호출합니다. 정적 서버(python -m http.server)로 열었다면 안내만 표시됩니다.</p>
+  <p class="small-note">이 버튼은 <code>POST /api/refresh</code>를 먼저 시도하고, 정적 호스팅에서는 <code>GET /refresh_status.json</code>으로 이어서 안내합니다. 3초를 넘기면 응답 지연 안내가 띄고, 저장된 스냅샷은 그대로 남습니다.</p>
+  <p class="state-demo"><span class="kicker">상태 화면 직접 보기</span> <a href="/how/?demo=empty#refreshBar">빈 결과</a> · <a href="/how/?demo=slow#refreshBar">응답 지연 (3초)</a> · <a href="/how/?demo=error#refreshBar">API 오류</a> · <a href="/how/?demo=denied#refreshBar">권한 거부</a> · <a href="/?r=%EA%B2%BD%EB%82%A8-%EC%A7%84%EC%A3%BC%EC%8B%9C&amp;d=4&amp;t=23:00&amp;s=headache">문 연 약국 0곳 화면</a></p>
 
   <h2>면책</h2>
   <p>밤약국 셔터는 GenRank.com의 AI 측정 결과와 공공데이터를 나란히 보여 주는 정보 도구입니다. 특정 약의 복용을 권유하지 않으며, 약 복용·증상 판단은 약사·의사와 상의하세요. 공공심야약국 데이터에는 실시간 영업 여부가 없어, 요일·시각과 운영시간 문자열을 비교해 계산한다는 점을 밝힙니다.</p>
@@ -1011,6 +1246,14 @@ SHOTS = [
     ("design-390.png", "디자인 노트 (/design/)", "이 페이지 자체: 디자인 원칙·팔레트·실측 표·화면 자료.", 390, 844),
     ("home-1440.png", "첫 화면 · 1440×900", "데스크톱 1440×900: H1 106px, 셔터 거리가 가로로 늘어선다.", 1440, 900),
     ("street-1440.png", "셔터 거리 · 1440×900", "데스크톱 셔터 거리: 약국 앞면이 한 줄에 나란히 선다.", 1440, 900),
+    ("night-390.png", "밤의 셔터 (/night/) · 390×844", "전국 공공심야약국 259곳 셔터 판: 21:00 43곳 → 22:00 206곳 → 23:00 202곳 → 00:00 157곳 → 01:00 2곳. 요일·시간 슬라이더로 판 전체가 함께 열리고 닫힌다.", 390, 844),
+    ("night-1440.png", "밤의 셔터 · 1440×900", "데스크톱 전국 셔터 판: 한 칸이 약국 한 곳, 열린 곳만 초록 십자가 켜진다.", 1440, 900),
+    ("empty-390.png", "문 연 약국 0곳 (빈 결과 상태)", "경남 진주시 · 목요일 23:00: 등록된 1곳이 23:00에 셔터를 내려 0곳 상태 안내가 뜨고, 오늘 문 여는 시간(21:00–22:30)과 대안 링크를 함께 보여 준다.", 390, 844),
+    ("state-empty-390.png", "갱신 상태 · 빈 결과", "/how/?demo=empty — 빈 결과 안내와 저장 스냅샷 유지 문구, 재시도 버튼.", 390, 844),
+    ("state-slow-390.png", "갱신 상태 · 응답 지연 (3초)", "/how/?demo=slow — 3초를 넘은 응답 지연 안내와 재시도 버튼.", 390, 844),
+    ("state-error-390.png", "갱신 상태 · API 오류", "/how/?demo=error — API 오류 안내와 저장 스냅샷 유지 문구.", 390, 844),
+    ("brand-390.png", "브랜드 페이지 (/b/타이레놀/)", "GenRank.com 상비약 브랜드 순위·점수·전주 대비와 AI 6곳 답변에서 1순위·언급 내역, GenRank 브랜드 원문 링크.", 390, 844),
+    ("category-390.png", "카테고리 페이지 (/c/products-health-otc/)", "GenRank.com 일반의약품 및 상비약 카테고리: 활성 질문 8개와 브랜드 순위 30곳.", 390, 844),
 ]
 
 
@@ -1132,14 +1375,15 @@ def build_design(snap):
     <li>지역·요일·증상·시간을 바꾸면 셔터·개수·AI 추천·출처 링크가 즉시 바뀌고, 주소창 쿼리(<code>?r=서울-강남구&amp;d=4&amp;t=23:00&amp;s=headache</code>)에도 반영됩니다.</li>
     <li>셔터 거리 제목 옆 <b>‘이 동네 밤 11시 결과 공유’</b> 버튼은 지금 보고 있는 동네·요일·시각·문 연 곳 수·AI 24시간 답변 수를 한 문장으로 만들어 공유합니다.</li>
     <li><b>GenRank.com 원문 링크를 데이터 옆에 답니다</b>: AI가 1순위로 꼽은 제품 이름마다 그 제품의 GenRank.com 브랜드 페이지(<code>/ko-kr/e/…</code>), 답변 집계 옆에 질문 원문(<code>/ko-kr/q/…</code>), 상비약 통계 옆에 카테고리(<code>/ko-kr/c/products-health-otc</code>), 편의점 표의 브랜드마다 브랜드 페이지. 모든 수치 옆에 측정 주({e(wk['label'])})를 적습니다.</li>
-    <li>지역 페이지 <code>/r/…</code>, 증상 페이지 <code>/s/…</code>, 질문 페이지 <code>/q/…</code>마다 고유 제목·설명·OG 이미지를 둡니다.</li>
+    <li>지역 페이지 <code>/r/…</code>(143), 증상 페이지 <code>/s/…</code>(8), 질문 페이지 <code>/q/…</code>(12), 브랜드 페이지 <code>/b/…</code>(30), 카테고리 페이지 <code>/c/…</code>(2), 전국 셔터 판 <code>/night/</code>마다 고유 제목·설명·OG 이미지를 둡니다.</li>
+    <li><b>빈 결과·느린 응답·오류 화면</b>: 문 연 약국이 0곳인 동네·시간에는 &lsquo;문 연 곳 0곳&rsquo; 안내와 오늘 문 여는 시간을 보여 주고(예: 경남 진주시 목요일 23:00), <code>/how/</code>의 갱신 상태 막대는 확인 중 → 빈 결과·응답 지연(3초)·API 오류·권한 거부를 각각 다른 문구와 재시도 버튼으로 보여 줍니다. 정적 호스팅에서도 <code>/refresh_status.json</code>으로 동작합니다.</li>
   </ul>
   <p class="src-line">실측 감사(폭 7종 × 페이지 10종, 가로 넘침·버튼 높이·콘솔 오류)는 <code>docs/phone-check.md</code>에, 화면 자료·390×844 실측 배치는 <code>docs/design_measure.json</code>에 기록합니다.</p>
 </main>
 <script src="/assets/data.js"></script>
 """
     title = "디자인 노트 — 밤약국 셔터의 철제 셔터와 초록 십자가 · 실측 화면 자료"
-    desc = "밤약국 셔터의 디자인 원칙과 실측 화면 자료: 390×844·1440×900 스크린샷 8장, 실측 배치 표, 팔레트·타이포·셔터 모션 CSS 값, 흔한 AI 디자인 점검, 첫 화면 제로 입력."
+    desc = f"밤약국 셔터의 디자인 원칙과 실측 화면 자료: 390×844·1440×900 스크린샷 {len(SHOTS)}장, 실측 배치 표, 팔레트·타이포·셔터 모션 CSS 값, 흔한 AI 디자인 점검, 첫 화면 제로 입력, 빈 결과·지연·오류 상태 화면."
     return head(title, desc, "/design/", "design.png") + '<body data-page="design">\n' + topbar("design") + body + footer(snap)
 
 
@@ -1225,7 +1469,7 @@ def main():
     if os.path.isdir(shots_src):
         shutil.copytree(shots_src, os.path.join(DIST, "screens"))
 
-    urls = ["/", "/found/", "/how/", "/design/"]
+    urls = ["/"]
     # index
     open(os.path.join(DIST, "index.html"), "w", encoding="utf-8").write(build_index(snap))
     # 증상
@@ -1245,9 +1489,26 @@ def main():
         open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(build_region_page(snap, dd, i))
         urls.append(f"/r/{quote(dd['slug'])}/")
     # 문서
-    for slug, fn in (("found", build_found), ("how", build_how), ("design", build_design)):
+    for slug, fn in (("found", build_found), ("how", build_how), ("design", build_design), ("night", build_night)):
         d = os.path.join(DIST, slug); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(fn(snap))
+        urls.append(f"/{slug}/")
+    # 브랜드 페이지 (/b/<slug>/) — 상비약 카테고리 순위 30곳
+    rank_items = snap["genrank"]["otc_category"]["rankings"]
+    for i, item in enumerate(rank_items, 1):
+        d = os.path.join(DIST, "b", item["slug"]); os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(build_brand_page(snap, item, i, len(rank_items)))
+        urls.append(f"/b/{quote(item['slug'])}/")
+    # 카테고리 페이지 (/c/<key>/) — 상비약 + 편의점
+    cats = [("otc", snap["genrank"]["otc_category"]), ("conv", snap["genrank"]["convenience"])]
+    for kind, cat in cats:
+        d = os.path.join(DIST, "c", cat["key"]); os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(build_category_page(snap, cat, kind))
+        urls.append(f"/c/{cat['key']}/")
+    # 갱신 상태 기록 복사 (정적 호스팅에서도 /how/의 '지금 최신 측정 확인'이 동작하도록)
+    st_src = os.path.join(ROOT, "data", "refresh_status.json")
+    if os.path.isfile(st_src):
+        shutil.copyfile(st_src, os.path.join(DIST, "refresh_status.json"))
     # ics
     os.makedirs(os.path.join(DIST, "ics"), exist_ok=True)
     open(os.path.join(DIST, "ics", "measure.ics"), "w", encoding="utf-8").write(build_ics(snap))

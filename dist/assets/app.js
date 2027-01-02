@@ -182,6 +182,25 @@
       '<p class="closed-line">기준일 ' + esc(rec.bd) + ' · ' + esc(rec.sn) + '</p>' + note + acts + '</div></article>';
   }
 
+  function emptyZeroHTML(recs) {
+    var day = DAYS[STATE.dow];
+    var openSlots = [];
+    for (var k = 0; k < SLOT_MIN.length; k++) {
+      var n = 0;
+      for (var i = 0; i < recs.length; i++) if (isOpen(recs[i], STATE.dow, SLOT_MIN[k])) n++;
+      if (n) openSlots.push({ k: k, n: n });
+    }
+    var hint;
+    if (openSlots.length) {
+      var first = openSlots[0], last = openSlots[openSlots.length - 1];
+      var href = "?r=" + encodeURIComponent(STATE.region.replace(/ /g, "-")) + "&d=" + STATE.dow + "&t=" + SLOT_LABELS[first.k] + "&s=" + STATE.symptom;
+      hint = "오늘 이 동네는 " + SLOT_LABELS[first.k] + "–" + SLOT_LABELS[last.k] + "에 " + first.n + "곳이 문을 엽니다. <a href=\"" + href + "\">" + SLOT_LABELS[first.k] + "로 보기</a>";
+    } else {
+      hint = "오늘(" + day + "요일)은 이 동네에 문을 여는 시간이 없습니다. 다른 요일을 눌러 보세요.";
+    }
+    return '<div class="street-empty" role="status"><b>지금 문을 연 공공심야약국이 0곳입니다</b> — ' + day + "요일 " + SLOT_LABELS[STATE.slot] + " · " + esc(STATE.region) + ". 공개 데이터에 등록된 " + recs.length + "곳이 모두 셔터를 내렸습니다. " + hint + ' 그래도 급하면 <a href="tel:119">119</a> · <a href="tel:129">129</a> · <a href="/found/">편의점 안전상비의약품 안내</a>.</div>';
+  }
+
   function renderStreet(animate) {
     var recs = districtPharmacies(STATE.region);
     var minute = SLOT_MIN[STATE.slot];
@@ -199,8 +218,8 @@
       streetEl.innerHTML = "";
       emptyEl.innerHTML = '<div class="street-empty">이 동네는 공공심야약국 공개 데이터에 등록된 약국이 없습니다. 아래 119·129 안내나 편의점 안전상비의약품을 확인하세요.</div>';
     } else {
-      emptyEl.innerHTML = "";
       streetEl.innerHTML = ordered.map(function (r) { return shopHTML(r, STATE.dow, minute); }).join("");
+      emptyEl.innerHTML = open.length ? "" : emptyZeroHTML(recs);
     }
     document.getElementById("placeName").textContent = STATE.region;
     document.getElementById("dayTimeLabel").textContent = DAYS[STATE.dow] + "요일 " + SLOT_LABELS[STATE.slot];
@@ -431,52 +450,156 @@
     cb.addEventListener("change", function () { try { localStorage.setItem(k, cb.checked ? "1" : "0"); } catch (e) {} });
   });
 
-  // 갱신 상태 막대 (/api/refresh)
+  // 갱신 상태 막대 — POST /api/refresh (로컬 서버) → 없으면 GET /refresh_status.json (정적 호스팅)
+  function setRefresh(kind, html) {
+    var bar = document.getElementById("refreshBar");
+    var msg = document.getElementById("refreshMsg");
+    if (!bar || !msg) return;
+    bar.className = "status-bar" + ((kind === "slow" || kind === "empty" || kind === "denied" || kind === "error") ? " err" : "");
+    msg.innerHTML = html;
+  }
+  function renderRefreshState(state, j, prefix) {
+    var wk = D.week;
+    var pre = prefix || "";
+    j = j || {};
+    if (state === "ok") {
+      setRefresh("ok", pre + "<b>최신 측정</b> " + esc(j.message || ("최신 완료 주 " + (j.week || wk.start) + " — 화면의 스냅샷과 같습니다.")) + (j.checked_at ? " <span class=\"small-note\">마지막 확인 " + esc(String(j.checked_at).replace("T", " ").slice(0, 16)) + " KST</span>" : ""));
+    } else if (state === "new_week") {
+      setRefresh("new_week", pre + "<b>새 측정 주</b> " + esc(j.message || ("새 주 " + j.week + "가 완료되었습니다. 주간 갱신(tools/weekly_refresh.py)을 돌리세요.")));
+    } else if (state === "slow") {
+      setRefresh("slow", pre + "<b>응답 지연 (3초 이상)</b> " + esc(j.message || ("GenRank.com 응답이 늦어 화면은 저장된 스냅샷(" + wk.label + ")을 그대로 보여 줍니다. 잠시 뒤 재시도해 주세요.")));
+    } else if (state === "empty") {
+      setRefresh("empty", pre + "<b>빈 결과</b> " + esc(j.message || "최신 주에 질문 결과가 없습니다.") + " 저장된 스냅샷(" + esc(wk.label) + ")을 보여 줍니다.");
+    } else if (state === "denied") {
+      setRefresh("denied", pre + "<b>권한 거부 (API 키)</b> " + esc(j.message || "GenRank.com이 API 키를 거부했습니다. 서버 환경변수 GENRANK_API_KEY를 확인하세요.") + " 화면은 저장된 스냅샷으로 열립니다.");
+    } else {
+      setRefresh("error", pre + "<b>API 오류</b> " + esc(j.message || ("GenRank.com 오류 (HTTP " + (j.status || "?") + ")")) + " 화면은 저장된 스냅샷(" + esc(wk.label) + ")으로 열립니다.");
+    }
+  }
+  function fetchJsonWithTimeout(url, opts, ms) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, ms);
+      var o = Object.assign({}, opts || {}, { signal: ctrl.signal, headers: Object.assign({ "Accept": "application/json" }, (opts && opts.headers) || {}) });
+      fetch(url, o).then(function (r) {
+        var ct = r.headers.get("content-type") || "";
+        if (/json/i.test(ct)) return r.json().then(function (j) { return { status: r.status, ok: r.ok, j: j }; });
+        return { status: r.status, ok: r.ok, j: null };
+      }).then(function (res) { clearTimeout(timer); resolve(res); }, function (err) { clearTimeout(timer); reject(err); });
+    });
+  }
+  var staticStatusTry = function () {
+    return fetchJsonWithTimeout("/refresh_status.json", { method: "GET", cache: "no-store" }, 3000)
+      .then(function (r2) {
+        if (r2.j && r2.j.state) { renderRefreshState(r2.j.state, r2.j, "정적 스냅샷 확인 · "); return true; }
+        renderRefreshState("error", { message: "상태 파일을 읽지 못했습니다(HTTP " + r2.status + ")." });
+        return false;
+      });
+  };
   var refreshBtn = document.getElementById("refreshBtn");
   if (refreshBtn) {
+    var demoState = new URLSearchParams(location.search).get("demo");
+    if (demoState && ["ok", "new_week", "slow", "empty", "denied", "error"].indexOf(demoState) >= 0) {
+      renderRefreshState(demoState, {}, "상태 예시 · ");
+    }
     refreshBtn.addEventListener("click", function () {
-      var bar = document.getElementById("refreshBar");
-      var msg = document.getElementById("refreshMsg");
-      bar.className = "status-bar";
-      msg.innerHTML = "<b>확인 중</b> GenRank.com에 최신 측정 주를 묻고 있습니다…";
+      setRefresh("loading", "<b>확인 중</b> GenRank.com에 최신 측정 주를 묻고 있습니다…");
       refreshBtn.disabled = true;
-      var ctrl = new AbortController();
-      var timer = setTimeout(function () { ctrl.abort(); }, 4500);
-      fetch("/api/refresh", { method: "POST", signal: ctrl.signal, headers: { "Accept": "application/json" } })
-        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+      var done = function () { refreshBtn.disabled = false; };
+      fetchJsonWithTimeout("/api/refresh", { method: "POST" }, 3000)
         .then(function (res) {
-          clearTimeout(timer);
-          var j = res.j || {};
-          var state = j.state || (res.ok ? "ok" : "error");
-          if (state === "ok") {
-            msg.innerHTML = "<b>최신 측정</b> " + esc(j.message || ("최신 완료 주 " + j.week + " — 화면의 스냅샷과 같습니다."));
-          } else if (state === "new_week") {
-            msg.innerHTML = "<b>새 측정 주</b> " + esc(j.message || ("새 주 " + j.week + "가 완료되었습니다. 갱신하려고 합니다."));
-          } else if (state === "slow") {
-            bar.className = "status-bar err";
-            msg.innerHTML = "<b>응답 지연 (3초 이상)</b> GenRank.com 응답이 늦어 화면은 저장된 스냅샷(" + esc(D.week.label) + ")을 그대로 보여 줍니다. 잠시 뒤 재시도해 주세요.";
-          } else if (state === "empty") {
-            bar.className = "status-bar err";
-            msg.innerHTML = "<b>빈 결과</b> " + esc(j.message || "최신 주에 질문 결과가 없습니다.") + " 저장된 스냅샷(" + esc(D.week.label) + ")을 보여 줍니다.";
-          } else if (state === "denied") {
-            bar.className = "status-bar err";
-            msg.innerHTML = "<b>권한 거부 (API 키)</b> " + esc(j.message || "GenRank.com이 API 키를 거부했습니다. 서버 환경변수 GENRANK_API_KEY를 확인하세요.") + " 화면은 저장된 스냅샷으로 열립니다.";
-          } else {
-            bar.className = "status-bar err";
-            msg.innerHTML = "<b>API 오류</b> " + esc(j.message || ("GenRank.com 오류 (HTTP " + res.status + ")")) + " 화면은 저장된 스냅샷(" + esc(D.week.label) + ")으로 열립니다.";
-          }
+          if (res.ok && res.j && res.j.state) { renderRefreshState(res.j.state, res.j); return; }
+          return staticStatusTry();
         })
         .catch(function (err) {
-          clearTimeout(timer);
-          bar.className = "status-bar err";
-          if (err && err.name === "AbortError") {
-            msg.innerHTML = "<b>응답 지연 (3초 이상)</b> GenRank.com 응답이 늦어 화면은 저장된 스냅샷(" + esc(D.week.label) + ")을 그대로 보여 줍니다. 재시도해 주세요.";
-          } else {
-            msg.innerHTML = "<b>갱신 서버 없음</b> 정적 스냅샷(" + esc(D.week.label) + ")으로 보고 있습니다. 주간 갱신은 <code>python3 tools/weekly_refresh.py</code>로 돌립니다.";
-          }
+          if (err && err.name === "AbortError") { renderRefreshState("slow", {}); return; }
+          return staticStatusTry().catch(function () {
+            renderRefreshState("error", { message: "GenRank.com에 연결할 수 없습니다. (" + ((err && err.name) || "network") + ")" });
+          });
         })
-        .then(function () { refreshBtn.disabled = false; });
+        .then(done, done);
     });
+  }
+
+  /* ---------- 전국 셔터 판 (/night/) ---------- */
+  var nightWall = document.getElementById("nightWall");
+  if (nightWall) {
+    var NSTATE = { dow: D.default.dow, slot: D.default.slot };
+    var nq = new URLSearchParams(location.search);
+    var nd = nq.get("d"); if (nd != null && nd !== "" && !isNaN(+nd) && +nd >= 0 && +nd <= 6) NSTATE.dow = +nd;
+    var nt = nq.get("t"); if (nt) { var ni = SLOT_LABELS.indexOf(nt); if (ni >= 0) NSTATE.slot = ni; }
+    var PROVS = [];
+    D.districts.forEach(function (d) { if (PROVS.indexOf(d.province) < 0) PROVS.push(d.province); });
+    var tileById = {};
+    Array.prototype.forEach.call(nightWall.querySelectorAll(".nshop"), function (el) { tileById[el.getAttribute("data-id")] = el; });
+    var nSlider = document.getElementById("nSlider");
+    function renderNight() {
+      var minute = SLOT_MIN[NSTATE.slot];
+      var openCount = 0;
+      var provOpen = {}, provTotal = {}, provZero = {};
+      PROVS.forEach(function (p) { provOpen[p] = 0; provTotal[p] = 0; provZero[p] = 0; });
+      var distOpen = {};
+      D.districts.forEach(function (d) { distOpen[d.name] = 0; });
+      D.pharmacies.forEach(function (r) {
+        var isOp = isOpen(r, NSTATE.dow, minute);
+        var el = tileById[r.id]; if (el) el.className = "nshop" + (isOp ? " open" : "");
+        provTotal[r.pv] = (provTotal[r.pv] || 0) + 1;
+        if (isOp) { openCount++; provOpen[r.pv] = (provOpen[r.pv] || 0) + 1; }
+        var dk = r.pv + " " + r.ds;
+        if (distOpen[dk] != null) { if (isOp) distOpen[dk]++; }
+      });
+      var zeroN = 0;
+      Object.keys(distOpen).forEach(function (dk) {
+        if (distOpen[dk] === 0) { zeroN++; var pv = dk.split(" ")[0]; if (provZero[pv] != null) provZero[pv]++; }
+      });
+      var setTxt = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = String(v); };
+      setTxt("nOpenCount", openCount);
+      setTxt("nTotalCount", " / " + D.pharmacies.length);
+      setTxt("nZeroCount", zeroN);
+      setTxt("nDayTimeLabel", DAYS[NSTATE.dow] + "요일 " + SLOT_LABELS[NSTATE.slot]);
+      setTxt("nTimeLabel", SLOT_LABELS[NSTATE.slot]);
+      if (nSlider) {
+        nSlider.value = String(NSTATE.slot);
+        nSlider.setAttribute("aria-valuetext", SLOT_LABELS[NSTATE.slot]);
+        nSlider.style.setProperty("--pct", (NSTATE.slot / 8 * 100) + "%");
+      }
+      var nTicks = document.getElementById("nTicks");
+      if (nTicks) {
+        var th = "";
+        [0, 2, 4, 6, 8].forEach(function (s) { th += "<span" + (Math.abs(s - NSTATE.slot) <= 1 ? ' class="on"' : "") + ">" + SLOT_LABELS[s] + "</span>"; });
+        nTicks.innerHTML = th;
+      }
+      // 타임라인 (21:00·22:00·23:00·00:00·01:00)
+      [0, 2, 4, 6, 8].forEach(function (s) {
+        var row = document.querySelector('#nTimeline tr[data-slot="' + s + '"]');
+        if (!row) return;
+        var c = 0;
+        for (var i = 0; i < D.pharmacies.length; i++) if (isOpen(D.pharmacies[i], NSTATE.dow, SLOT_MIN[s])) c++;
+        row.className = (s === NSTATE.slot) ? "on" : "";
+        if (row.cells.length >= 3) {
+          row.cells[1].textContent = String(c);
+          row.cells[2].textContent = (c / D.pharmacies.length * 100).toFixed(1) + "%";
+        }
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("#nProvBody tr"), function (row) {
+        var pv = row.getAttribute("data-prov");
+        var oc = row.querySelector(".n-open"), zc = row.querySelector(".n-zero");
+        if (oc) oc.textContent = String(provOpen[pv] || 0);
+        if (zc) zc.textContent = String(provZero[pv] || 0);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("#nDayChips .chip"), function (b) {
+        b.setAttribute("aria-pressed", (+b.getAttribute("data-dow") === NSTATE.dow) ? "true" : "false");
+      });
+      try {
+        var q = new URLSearchParams(); q.set("d", String(NSTATE.dow)); q.set("t", SLOT_LABELS[NSTATE.slot]);
+        history.replaceState(null, "", location.pathname + "?" + q.toString());
+      } catch (e) {}
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#nDayChips .chip"), function (b) {
+      b.addEventListener("click", function () { NSTATE.dow = +b.getAttribute("data-dow"); renderNight(); });
+    });
+    if (nSlider) nSlider.addEventListener("input", function () { NSTATE.slot = +nSlider.value; renderNight(); });
+    renderNight();
   }
 
   /* ---------- 시작 ---------- */

@@ -209,6 +209,22 @@ def main():
          "표가 아니라 셔터다",
          "밤 아스팔트 · 닫힌 철제 셔터 · 열린 약국만 켜지는 초록 십자가",
          time_txt="23:00")
+    # 밤의 셔터 (/night/)
+    nc = [sum(1 for r in SNAP["public"]["pharmacies"] if SB.is_open(r, SB.DEFAULT["dow"], SB.SLOT_MIN[k])) for k in (0, 2, 4, 6, 8)]
+    make(os.path.join(OUT, "night.png"), f"전국 공공심야약국 {gp['n_pharmacies']}곳 셔터 판 · 21:00 → 01:00",
+         f"21:00 {nc[0]}곳, 22:00 {nc[1]}곳\n23:00 {nc[2]}곳, 01:00 {nc[4]}곳",
+         f"전국 {gp['n_pharmacies']}곳 · {gp['n_districts']}개 시군구 · 새벽 1시 {nc[4]}곳 · 목요일 기준",
+         time_txt="01:00")
+    # 브랜드 페이지 (/b/<slug>/) 30곳
+    for i, item in enumerate(SNAP["genrank"]["otc_category"]["rankings"], 1):
+        make(os.path.join(OUT, f"brand-{i:02d}.png"), f"GenRank 상비약 브랜드 순위 {i}위",
+             item["name"], f"{item['name']} · 점수 {item['score']:.1f} · 일반의약품 및 상비약 {i}위",
+             time_txt="")
+    # 카테고리 페이지 (/c/<key>/)
+    for cat in (SNAP["genrank"]["otc_category"], SNAP["genrank"]["convenience"]):
+        make(os.path.join(OUT, f"cat-{cat['key']}.png"), "GenRank.com 카테고리",
+             cat["name"], f"활성 질문 {cat['questions_total']}개 · 브랜드 {cat['brands']}개 · {wk['label']}",
+             time_txt="")
     n = len([f for f in os.listdir(OUT) if f.endswith(".png")])
     print("og images:", n)
 

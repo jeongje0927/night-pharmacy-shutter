@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 import asyncio, json, os, sys, threading
+from urllib.parse import quote
 from werkzeug.serving import make_server
 from playwright.async_api import async_playwright
 
@@ -62,6 +63,19 @@ MEASURE_JS = r"""
 """
 
 
+NIGHT_JS = r"""
+() => {
+  const tiles = document.querySelectorAll('#nightWall .nshop');
+  const open = document.querySelectorAll('#nightWall .nshop.open');
+  return {
+    tiles: tiles.length, open: open.length,
+    openCount: document.getElementById('nOpenCount') ? document.getElementById('nOpenCount').textContent : null,
+    doc: {clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth, scrollHeight: document.documentElement.scrollHeight},
+  };
+}
+"""
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     srv = make_server("127.0.0.1", PORT, appmod.app)
@@ -98,6 +112,25 @@ async def main():
         await page.goto(BASE + "/design/", wait_until="networkidle"); await page.wait_for_timeout(400)
         await page.screenshot(path=os.path.join(OUT, "design-390.png"))
 
+        # v1.2: 밤의 셔터 · 빈 결과(0곳) · 상태 화면 · 브랜드·카테고리
+        await page.goto(BASE + "/night/", wait_until="networkidle"); await page.wait_for_timeout(500)
+        await page.screenshot(path=os.path.join(OUT, "night-390.png"))
+        measure["night"] = await page.evaluate(NIGHT_JS)
+
+        await page.goto(BASE + "/?r=" + quote("경남-진주시") + "&d=4&t=23:00&s=headache", wait_until="networkidle"); await page.wait_for_timeout(500)
+        await page.locator(".street-wrap").scroll_into_view_if_needed(); await page.wait_for_timeout(500)
+        await page.screenshot(path=os.path.join(OUT, "empty-390.png"))
+
+        for demo in ("empty", "slow", "error"):
+            await page.goto(BASE + "/how/?demo=" + demo, wait_until="networkidle"); await page.wait_for_timeout(400)
+            await page.evaluate("document.documentElement.style.scrollBehavior='auto'; document.getElementById('refreshBar').scrollIntoView({block:'center', behavior:'instant'})"); await page.wait_for_timeout(500)
+            await page.screenshot(path=os.path.join(OUT, "state-" + demo + "-390.png"))
+
+        await page.goto(BASE + "/b/" + quote("타이레놀") + "/", wait_until="networkidle"); await page.wait_for_timeout(400)
+        await page.screenshot(path=os.path.join(OUT, "brand-390.png"))
+        await page.goto(BASE + "/c/products-health-otc/", wait_until="networkidle"); await page.wait_for_timeout(400)
+        await page.screenshot(path=os.path.join(OUT, "category-390.png"))
+
         # ---------- 1440×900 ----------
         ctx2 = await b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
         p2 = await ctx2.new_page()
@@ -108,6 +141,9 @@ async def main():
         await p2.locator(".street-wrap").scroll_into_view_if_needed(); await p2.wait_for_timeout(500)
         await p2.screenshot(path=os.path.join(OUT, "street-1440.png"))
         measure["desktop"] = await p2.evaluate(MEASURE_JS)
+        await p2.goto(BASE + "/night/", wait_until="networkidle"); await p2.wait_for_timeout(500)
+        await p2.screenshot(path=os.path.join(OUT, "night-1440.png"))
+        measure["nightDesktop"] = await p2.evaluate(NIGHT_JS)
 
         await b.close()
     srv.shutdown()

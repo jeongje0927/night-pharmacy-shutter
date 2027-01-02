@@ -214,7 +214,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .shop.open .shop-meta .closed-line{display:none}
 .closed-line{color:var(--ink-faint);font-size:12.5px;overflow-wrap:anywhere}
 
-.street-empty{border:1px dashed var(--line-strong);padding:22px 18px;color:var(--ink-dim);font-size:14px}
+.street-empty{border:1px dashed var(--line-strong);padding:22px 18px;color:var(--ink-dim);font-size:14px;line-height:1.6}
+.street-empty b{color:var(--ink);font-weight:500}
+.street-empty a{color:var(--green-hi)}
 .street-foot{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12.5px;color:var(--ink-dim)}
 .street-foot .legend{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;display:inline-block;border-radius:1px}
@@ -374,6 +376,24 @@ footer.site .fine{margin-top:20px;line-height:1.6}
 .matrix .c.zero{color:var(--ink-faint)}
 .matrix-wrap{overflow-x:auto}
 
+/* ---------- 밤의 셔터 (/night/) — 전국 259곳 셔터 판 ---------- */
+.night-panel{margin-top:20px}
+.night-sum{margin-top:18px;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.night-count{font-size:15px;color:var(--ink-dim)}
+.night-count b{font-family:var(--mono);font-size:34px;line-height:1;color:var(--green-hi);font-weight:400;letter-spacing:-.03em}
+.night-count #nZeroCount{font-size:20px;color:var(--amber)}
+.night-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(22px,1fr));gap:3px;margin-top:14px;padding:10px;border:1px solid var(--line);background:var(--bg-2)}
+.nshop{display:block;aspect-ratio:1/1.15;min-height:18px;border:1px solid rgba(239,233,218,.12);border-radius:1px;position:relative;
+  background:repeating-linear-gradient(180deg,#3c474b 0 2px,#2a3336 2px 6px,#46545a 6px 7px,#232b2d 7px 12px);
+  transition:background-color .4s, box-shadow .4s}
+.nshop.open{background:linear-gradient(180deg,#c58a3e 0%,#f3d391 60%,#ffd28a 100%);border-color:rgba(63,212,154,.55);box-shadow:0 0 6px rgba(255,210,138,.35)}
+.nshop.open::after{content:"";position:absolute;left:36%;right:36%;top:14%;bottom:14%;background:var(--green-deep);border-radius:1px}
+.nshop.open::before{content:"";position:absolute;top:36%;bottom:36%;left:14%;right:14%;background:var(--green-deep);border-radius:1px}
+.night-tl tr.on td{color:var(--green-hi)}
+.state-demo{margin-top:8px;font-size:13px;color:var(--ink-dim)}
+.state-demo .kicker{margin-right:6px}
+.state-demo a{color:var(--ink-dim);margin-right:2px}
+
 /* 스크린리더 전용 */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -413,10 +433,10 @@ footer.site .fine{margin-top:20px;line-height:1.6}
   <div class="wrap">
     <a class="brand" href="/"><span class="xcross" aria-hidden="true"></span><span>밤약국 셔터</span></a>
     <nav aria-label="주요 메뉴">
+      <a href="/night/">밤의 셔터</a>
       <a href="/found/">발견</a>
       <a href="/how/">방법</a>
       <a href="/design/">디자인</a>
-      <a href="/ics/measure.ics">주간 알림 .ics</a>
     </nav>
   </div>
 </header>
@@ -538,8 +558,9 @@ AI 답변으로 정확하지 않은 정보가 포함될 수 있어요.</div></ar
       <div><b>밤약국 셔터</b><br>밤 10시 이후 문을 연 공공심야약국과 AI가 추천한 상비약을 나란히 보는 도구.</div>
       <div><b>측정</b><br>GenRank.com API v2 · 2026-12-27 주 측정 · 방법론 v7.3<br>공공심야약국 공개 데이터 12개 출처</div>
       <div><b>안내</b><br>의료 행위가 아닌 공공데이터 안내입니다. 방문 전 약국에 전화로 운영 여부를 확인하세요. 위급하면 119, 야간 상담은 1339(또는 129).</div>
-      <div><b>더 보기</b><br><a href="/found/">현실의 구멍</a> · <a href="/how/">데이터·방법</a> · <a href="/design/">디자인 노트</a> · <a href="/ics/measure.ics">주간 측정 알림</a></div>
+      <div><b>더 보기</b><br><a href="/night/">밤의 셔터(전국 259곳)</a> · <a href="/found/">현실의 구멍</a> · <a href="/how/">데이터·방법</a> · <a href="/design/">디자인 노트</a> · <a href="/ics/measure.ics">주간 측정 알림 .ics</a></div>
     </div>
+    <p class="fine">화면 실측 근거(390×844): 가로 넘침 0px · H1 46px · 터치 40px+ · 콘솔 오류 0 — 스크린샷 16장과 배치표는 <a href="/design/">/design/</a>에 있습니다.</p>
     <p class="fine">GenRank 순위·답변 원문은 GenRank.com이 2026-12-27 주에 측정한 값입니다. 공공심야약국 정보는 지자체·국립중앙의료원(대한약사회) 공개 데이터를 출처·기준일과 함께 표시하며, 데이터 기준일 이후 변경되었을 수 있습니다. 이 화면의 숫자는 <code>data/snapshot.json</code> 한 곳에서만 읽습니다.</p>
   </div>
 </footer>

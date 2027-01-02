@@ -25,8 +25,12 @@ def ok(cond, msg):
 
 def main():
     pages = sorted(glob.glob(os.path.join(DIST, "**", "*.html"), recursive=True))
-    ok(len(pages) == 1 + 3 + 8 + 12 + len(SNAP["public"]["districts"]) + 1,
-       f"페이지 수 {len(pages)} == 1 홈 + 3 문서 + 8 증상 + 12 질문 + {len(SNAP['public']['districts'])} 지역 + 404")
+    n_brands = len(SNAP["genrank"]["otc_category"]["rankings"])
+    n_cats = 2
+    nd = len(SNAP["public"]["districts"])
+    expected = 1 + 4 + 8 + 12 + nd + n_brands + n_cats + 1
+    ok(len(pages) == expected,
+       f"페이지 수 {len(pages)} == 1 홈 + 4 문서(found·how·design·night) + 8 증상 + 12 질문 + {nd} 지역 + {n_brands} 브랜드 + {n_cats} 카테고리 + 404")
 
     titles = {}
     for p in pages:
@@ -127,6 +131,25 @@ def main():
     ok(gap["n_answers"] == 48 and gap["counts"]["약국"] == 34 and gap["counts"]["24시간"] == 0,
        f"gap 집계 {gap['counts']['약국']}/{gap['n_answers']} · 24시간 {gap['counts']['24시간']}")
     ok(SNAP["week"]["start"] == "2026-12-27" and SNAP["week"]["methodology_version"] == "7.3", "측정 주·방법론 일치")
+
+    # v1.2: 전국 셔터 판·상태 파일·빈 결과 안내
+    night = open(os.path.join(DIST, "night", "index.html"), encoding="utf-8").read()
+    ok(night.count('class="nshop') == SNAP["public"]["stats"]["n_pharmacies"], f"밤의 셔터 판 칸 {SNAP['public']['stats']['n_pharmacies']} == 약국 수")
+    ok("밤의 셔터" in night and "21:00" in night and "01:00" in night, "밤의 셔터 본문")
+    how = open(os.path.join(DIST, "how", "index.html"), encoding="utf-8").read()
+    ok("/refresh_status.json" in how and "빈 결과" in how and "응답 지연" in how and "API 오류" in how, "방법 페이지 상태 안내·데모 링크")
+    ok(os.path.isfile(os.path.join(DIST, "refresh_status.json")), "dist/refresh_status.json 존재")
+    br = open(os.path.join(DIST, "b", SNAP["genrank"]["otc_category"]["rankings"][0]["slug"], "index.html"), encoding="utf-8").read()
+    ok("상비약 브랜드 1위" in br and "/ko-kr/e/" in br, "브랜드 페이지 본문·GenRank 링크")
+    ct = open(os.path.join(DIST, "c", "products-health-otc", "index.html"), encoding="utf-8").read()
+    ok("일반의약품 및 상비약" in ct and "/c/products-health-otc" in ct, "카테고리 페이지 본문")
+    wflow = os.path.join(ROOT, ".github", "workflows", "weekly.yml")
+    ok(os.path.isfile(wflow) and "weekly_refresh.py" in open(wflow, encoding="utf-8").read(), "주간 자동 갱신 워크플로 파일")
+    ok("weekly.yml" in open(os.path.join(ROOT, "README.md"), encoding="utf-8").read(), "README 자동 갱신 기록")
+    readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    top_part = readme[:6000]
+    ok("/api/v2/runs" in top_part and "/api/v2/questions/results" in top_part, "README 상단에 API 경로 목록")
+    ok("/design/" in top_part and "tools/source_check.py" in top_part, "README 상단에 /design/·검증 스크립트")
 
     print(f"source_check: {len(oks)} PASS · {len(fails)} FAIL")
     for f in fails[:30]:

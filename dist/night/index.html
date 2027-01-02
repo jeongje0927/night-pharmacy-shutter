@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>밤의 셔터 — 21:00 43곳, 22:00 206곳, 새벽 1시 2곳 | 밤약국 셔터</title>
+<meta name="description" content="전국 공공심야약국 259곳의 셔터를 21:00부터 01:00까지 한 화면에서. 목요일 23:00 202곳, 01:00 2곳(141개 시군구는 0곳). GenRank.com 2026-12-27 주 측정 AI 6곳 48답변은 ‘24시간’ 약국을 0번 말했습니다.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://night-pharmacy-shutter.vercel.app/night/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="밤약국 셔터">
+<meta property="og:title" content="밤의 셔터 — 21:00 43곳, 22:00 206곳, 새벽 1시 2곳 | 밤약국 셔터">
+<meta property="og:description" content="전국 공공심야약국 259곳의 셔터를 21:00부터 01:00까지 한 화면에서. 목요일 23:00 202곳, 01:00 2곳(141개 시군구는 0곳). GenRank.com 2026-12-27 주 측정 AI 6곳 48답변은 ‘24시간’ 약국을 0번 말했습니다.">
+<meta property="og:url" content="https://night-pharmacy-shutter.vercel.app/night/">
+<meta property="og:image" content="https://night-pharmacy-shutter.vercel.app/og/night.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="밤의 셔터 — 21:00 43곳, 22:00 206곳, 새벽 1시 2곳 | 밤약국 셔터">
+<meta name="twitter:description" content="전국 공공심야약국 259곳의 셔터를 21:00부터 01:00까지 한 화면에서. 목요일 23:00 202곳, 01:00 2곳(141개 시군구는 0곳). GenRank.com 2026-12-27 주 측정 AI 6곳 48답변은 ‘24시간’ 약국을 0번 말했습니다.">
+<meta name="twitter:image" content="https://night-pharmacy-shutter.vercel.app/og/night.png">
+<meta name="theme-color" content="#090c0d">
+<link rel="preload" as="font" type="font/otf" href="/assets/fonts/Pretendard-Regular.otf" crossorigin>
+<style>
+/* 밤약국 셔터 — 밤 아스팔트 + 닫힌 철제 셔터 + 열린 약국만 켜지는 초록 십자가
+   디자인 노트: 이 파일 전체가 모든 페이지 HTML의 <style> 블록에 그대로 인라인된다(외부 CSS 요청 0).
+   - 팔레트: 밤 아스팔트 #090c0d / #111718 · 종이 글자 #efe9da · 약국 초록 #0f8a5f(빛 #3fd49a, 열린 곳에만)
+     · 형광등 #ffd28a / #fff1d0(열린 가게 안쪽에만) · 셔터 강철 #333d41 / #1d2426(닫힌 곳)
+   - 흔한 AI 디자인 회피: 보라·파랑 그라데이션 배경 없음(배경은 #090c0d + 녹/호박 radial 5~10% + 노이즈 SVG),
+     이모지 아이콘 없음(십자가는 .xcross CSS, 화살표는 텍스트 ↗), 색 띠 카드 없음, 빛나는 유리 상자 없음(backdrop-filter 0),
+     비슷한 카드·숫자 상자 격자가 아니라 약국 앞면을 가로로 늘어놓은 .street
+   - 타이포: 자가 호스팅 Pretendard Regular(400)/Medium(500) 2종, 시간·숫자는 고정폭(tabular-nums)
+   - 반응형: @media 860px · 520px · 360px, prefers-reduced-motion 에서 셔터 애니메이션 정지
+   - 첫 화면(390×844): 제로 입력으로 기본 시나리오가 서버 HTML에 있고, 위에서부터 목적 한 줄 → 셔터 → 요일·증상 → 시간 슬라이더 → 셔터 거리 */
+@font-face{font-family:"Pretendard NP";src:url("/assets/fonts/Pretendard-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Pretendard NP";src:url("/assets/fonts/Pretendard-Medium.otf") format("opentype");font-weight:500;font-display:swap}
+
+:root{
+  --bg:#090c0d;
+  --bg-2:#0d1213;
+  --asphalt:#111718;
+  --ink:#efe9da;
+  --ink-dim:#a8b0a8;
+  --ink-faint:#6f7975;
+  --green:#0f8a5f;
+  --green-hi:#3fd49a;
+  --green-deep:#0a5f43;
+  --lamp:#ffd28a;
+  --lamp-hi:#fff1d0;
+  --steel:#66747a;
+  --steel-d:#333d41;
+  --steel-dd:#1d2426;
+  --amber:#d6a13f;
+  --red:#c9573d;
+  --line:rgba(239,233,218,.15);
+  --line-strong:rgba(239,233,218,.3);
+  --font:"Pretendard NP","Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --maxw:1180px;
+  --pad:clamp(16px,4vw,40px);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:400;
+  font-size:16px;line-height:1.65;letter-spacing:-.005em;
+  background-image:
+    radial-gradient(1200px 500px at 78% -8%, rgba(15,138,95,.10), transparent 62%),
+    radial-gradient(900px 380px at 8% 4%, rgba(255,210,138,.05), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment:fixed;
+}
+img,svg{max-width:100%;height:auto}
+a{color:var(--ink);text-decoration-color:rgba(239,233,218,.38);text-underline-offset:3px}
+a:hover{color:var(--green-hi)}
+:focus-visible{outline:2px solid var(--green-hi);outline-offset:3px;border-radius:2px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none;padding:0}
+h1,h2,h3,h4{margin:0;font-weight:500;line-height:1.18;letter-spacing:-.025em}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+small{font-size:.82em}
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--bg);padding:10px 14px;z-index:100}
+.skip:focus{left:8px;top:8px}
+
+/* ---------- 상단 ---------- */
+.top{border-bottom:1px solid var(--line);background:#090c0d;position:sticky;top:0;z-index:40}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:56px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:500;letter-spacing:-.02em;white-space:nowrap}
+.brand .xcross{width:20px;height:20px}
+.top nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.top nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;font-size:14px;text-decoration:none;color:var(--ink-dim);border-bottom:2px solid transparent}
+.top nav a:hover,.top nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--green-hi)}
+
+/* 십자가 (약국 초록) */
+.xcross{display:inline-block;position:relative;flex:0 0 auto}
+.xcross::before,.xcross::after{content:"";position:absolute;background:var(--cross,var(--green-hi));border-radius:1px}
+.xcross::before{left:38%;right:38%;top:0;bottom:0}
+.xcross::after{top:38%;bottom:38%;left:0;right:0}
+.xcross.off{--cross:#3c4a46}
+
+/* ---------- 공통 ---------- */
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green-hi);margin-right:8px;vertical-align:1px;box-shadow:0 0 10px rgba(63,212,154,.7)}
+.dot.off{background:#59635f;box-shadow:none}
+.src-line{font-size:12.5px;line-height:1.55;color:var(--ink-dim);margin-top:10px;overflow-wrap:anywhere}
+.src-line a{color:var(--ink-dim)}
+.src-line a:hover{color:var(--green-hi)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;padding:3px 8px;border:1px solid var(--line-strong);border-radius:2px;color:var(--ink-dim);white-space:nowrap}
+.tag.on{border-color:rgba(63,212,154,.55);color:var(--green-hi)}
+.tag.warn{border-color:rgba(214,161,63,.6);color:var(--amber)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border:1px solid var(--line-strong);border-radius:2px;font-size:14px;text-decoration:none;color:var(--ink);background:rgba(239,233,218,.03);letter-spacing:-.01em}
+.btn:hover{border-color:var(--green-hi);color:var(--green-hi)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
+.btn.small{min-height:40px;padding:0 11px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:default}
+.link{color:var(--green-hi);text-decoration-color:rgba(63,212,154,.5)}
+
+/* ---------- 히어로 ---------- */
+.hero{padding-top:clamp(20px,4vw,44px)}
+.purpose{display:flex;align-items:center;gap:4px;font-size:clamp(14px,2.2vw,17px);color:var(--ink-dim);letter-spacing:-.01em}
+.hero h1{font-size:clamp(46px,9.6vw,106px);letter-spacing:-.045em;line-height:.98;margin:14px 0 8px}
+.hero h1 .shutter-i{color:var(--green-hi)}
+.hero .sub{max-width:720px;font-size:clamp(15px,2vw,18px);color:var(--ink-dim);line-height:1.6}
+.hero .sub b{color:var(--ink);font-weight:500}
+
+/* 제어판 */
+.panel{margin-top:22px;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line);padding:14px 0 16px;display:grid;gap:14px}
+.ctl-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.ctl-label{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--ink-faint);min-width:52px}
+.field{display:grid;gap:4px}
+.field select{appearance:none;-webkit-appearance:none;min-height:42px;padding:0 34px 0 12px;background:var(--bg-2);border:1px solid var(--line-strong);border-radius:2px;font-size:14.5px;background-image:linear-gradient(45deg,transparent 50%,var(--ink-dim) 50%),linear-gradient(135deg,var(--ink-dim) 50%,transparent 50%);background-position:calc(100% - 16px) 18px,calc(100% - 11px) 18px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.field select:hover{border-color:var(--green-hi)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:2px;font-size:14px;color:var(--ink-dim);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--line-strong);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#0b0f10;font-weight:500}
+.chip .today-dot{width:5px;height:5px;border-radius:50%;background:var(--green-hi)}
+.chip[aria-pressed="true"] .today-dot{background:#0b0f10}
+
+/* 시계 */
+.clock{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;align-items:end;margin-top:4px}
+.clock .time{font-family:var(--mono);font-size:clamp(54px,12vw,108px);line-height:.9;letter-spacing:-.05em;font-weight:400}
+.clock .time .ampm{font-size:clamp(12px,2vw,16px);letter-spacing:.12em;color:var(--ink-faint);display:block;margin-bottom:6px}
+.clock .slider-wrap{display:grid;gap:8px;padding-bottom:6px;min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--green) 0 var(--pct,50%),rgba(239,233,218,.22) var(--pct,50%) 100%)}
+input[type=range]::-moz-range-track{height:2px;background:rgba(239,233,218,.22)}
+input[type=range]::-moz-range-progress{height:2px;background:var(--green)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border-radius:50%;background:var(--ink);border:5px solid var(--green);box-shadow:0 0 0 4px rgba(15,138,95,.25)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:5px solid var(--green)}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--ink-faint)}
+.ticks span.on{color:var(--green-hi)}
+.clock-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+
+/* ---------- 셔터 거리 ---------- */
+.street-wrap{margin-top:8px;padding:26px 0 4px;position:relative}
+.street-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:14px}
+.street-head .place{font-size:clamp(20px,3.4vw,28px);letter-spacing:-.03em}
+.street-head .sum{font-size:14px;color:var(--ink-dim)}
+.street-head .sum b{color:var(--green-hi);font-weight:500;font-family:var(--mono);font-size:18px}
+.street{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px 20px;align-items:end;position:relative}
+.street::after{content:"";position:absolute;left:-100vw;right:-100vw;bottom:-10px;height:1px;background:var(--line);display:none}
+
+.shop{--front-h:172px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.shop-sign{display:flex;align-items:center;gap:10px;min-width:0}
+.shop-sign .xcross{width:24px;height:24px}
+.shop.closed .xcross{--cross:#3c4a46}
+.shop.open .xcross{--cross:var(--green-hi);filter:drop-shadow(0 0 6px rgba(63,212,154,.75))}
+.shop-name{font-size:18px;font-weight:500;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-sign .state{margin-left:auto;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--ink-faint);white-space:nowrap}
+.shop.open .shop-sign .state{color:var(--green-hi)}
+
+.shop-front{position:relative;height:var(--front-h);background:#0a0e0f;border:1px solid rgba(239,233,218,.18);border-radius:1px;overflow:hidden}
+.shop.closed .shop-front{--front-h:120px}
+.shop-front .cassette{position:absolute;left:0;right:0;top:0;height:11px;background:linear-gradient(#3a4549,#222a2c);z-index:5;border-bottom:1px solid #4a565a}
+.shop-front .inside{position:absolute;inset:11px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:linear-gradient(180deg,#5b3e16 0%,#c58a3e 52%,#f3d391 100%);color:#2a1b09;text-align:center;padding:8px}
+.inside .lit-cross{width:34px;height:34px;--cross:#0a5f43;filter:drop-shadow(0 0 10px rgba(255,240,190,.9))}
+.inside .in-state{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;font-weight:500}
+.inside .in-until{font-size:13px;line-height:1.35}
+.inside .shelves{position:absolute;left:0;right:0;bottom:0;height:30px;background:
+  repeating-linear-gradient(90deg,rgba(60,35,10,.55) 0 6px,transparent 6px 13px,rgba(120,80,30,.45) 13px 17px,transparent 17px 26px),
+  linear-gradient(180deg,transparent,rgba(70,40,10,.55));border-top:1px solid rgba(60,35,10,.5)}
+.shutter{position:absolute;left:0;right:0;top:11px;bottom:0;z-index:4;transform:translateY(0);transition:transform .62s cubic-bezier(.22,.72,.2,1);
+  background:
+    repeating-linear-gradient(180deg, #3c474b 0 2px, #2a3336 2px 11px, #46545a 11px 13px, #232b2d 13px 22px);
+  box-shadow:inset 0 -16px 18px rgba(0,0,0,.45), inset 0 6px 10px rgba(0,0,0,.4);
+  will-change:transform}
+.shutter::before{content:"";position:absolute;left:0;right:0;bottom:0;height:15px;background:linear-gradient(#39454a,#161c1e);border-top:1px solid #5e6c71}
+.shutter::after{content:"";position:absolute;left:50%;bottom:5px;width:26px;height:5px;margin-left:-13px;background:#0f1415;border-radius:1px;box-shadow:0 0 0 1px #55636a}
+.shop.open .shutter{transform:translateY(-101%)}
+.shop.closed .shop-front::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,12,13,.0),rgba(9,12,13,.28));z-index:6;pointer-events:none}
+.shop.open .shop-front{box-shadow:0 14px 34px -18px rgba(255,210,138,.55), inset 0 0 0 1px rgba(63,212,154,.35)}
+.shop.open .shop-front::after{content:"";position:absolute;left:8%;right:8%;bottom:-1px;height:26px;background:radial-gradient(60% 100% at 50% 100%, rgba(255,210,138,.5), transparent 70%);pointer-events:none;z-index:6}
+
+.shop-meta{display:grid;gap:3px;font-size:13px;color:var(--ink-dim);min-width:0}
+.shop-meta .q{display:flex;gap:8px;justify-content:space-between;align-items:baseline;color:var(--ink)}
+.shop-meta .q .hrs{font-family:var(--mono);font-size:12.5px;color:var(--ink-dim);white-space:nowrap}
+.shop-meta .addr{overflow-wrap:anywhere;color:var(--ink-dim);font-size:12.5px}
+.shop-meta .note{font-size:12px;color:var(--amber)}
+.shop.closed .shop-meta .q{color:var(--ink-dim)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px;margin-top:6px}
+.shop.open .acts{display:grid}
+.shop.closed .acts{display:none}
+.shop.closed .shop-meta .addr{display:none}
+.acts a,.acts button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 10px;border:1px solid var(--line-strong);border-radius:2px;font-size:13px;text-decoration:none;color:var(--ink);text-align:center;line-height:1.25}
+.acts a:hover,.acts button:hover{border-color:var(--green-hi);color:var(--green-hi)}
+.shop.closed .shop-meta .closed-line{display:block}
+.shop.open .shop-meta .closed-line{display:none}
+.closed-line{color:var(--ink-faint);font-size:12.5px;overflow-wrap:anywhere}
+
+.street-empty{border:1px dashed var(--line-strong);padding:22px 18px;color:var(--ink-dim);font-size:14px;line-height:1.6}
+.street-empty b{color:var(--ink);font-weight:500}
+.street-empty a{color:var(--green-hi)}
+.street-foot{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12.5px;color:var(--ink-dim)}
+.street-foot .legend{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;display:inline-block;border-radius:1px}
+.legend .g{background:var(--green-hi)}
+.legend .s{background:#3c474b}
+.unknown-box{margin-top:12px;border-left:2px solid var(--amber);padding:6px 0 6px 12px;font-size:13px;color:var(--ink-dim)}
+.unknown-box b{color:var(--amber);font-weight:500}
+
+/* ---------- 밴드(섹션) ---------- */
+.band{border-top:1px solid var(--line);margin-top:clamp(36px,6vw,72px);padding-top:clamp(26px,4vw,46px);padding-bottom:clamp(26px,4vw,44px);scroll-margin-top:64px}
+.street-wrap,.shop,.doc h2{scroll-margin-top:64px}
+.band.tight{padding-bottom:20px}
+.band h2{font-size:clamp(26px,4.4vw,44px);letter-spacing:-.035em;line-height:1.12;max-width:900px}
+.band h2 em{font-style:normal;color:var(--green-hi)}
+.band .lead2{margin-top:12px;font-size:clamp(15px,1.9vw,17.5px);color:var(--ink-dim);max-width:760px}
+.band .lead2 b{color:var(--ink);font-weight:500}
+.band-head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between}
+
+/* 큰 숫자 */
+.nums{display:flex;flex-wrap:wrap;gap:0;margin-top:22px;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line)}
+.nums .n{flex:1 1 180px;padding:16px 18px 14px 0;min-width:0}
+.nums .n + .n{border-left:1px solid var(--line);padding-left:18px}
+.nums .num{font-family:var(--mono);font-size:clamp(38px,6.6vw,64px);line-height:1;letter-spacing:-.04em;display:block}
+.nums .den{font-family:var(--mono);font-size:14px;color:var(--ink-faint);margin-left:2px}
+.nums .n p{font-size:13px;color:var(--ink-dim);margin-top:6px;line-height:1.45}
+.nums .n .who{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--ink-faint);display:block}
+.nums .n.hi .num{color:var(--green-hi)}
+.nums .n.zero .num{color:var(--amber)}
+.nums .n .unit{font-family:var(--mono);font-size:13px;color:var(--ink-faint);margin-left:3px}
+
+/* 표 */
+.tbl-wrap{width:100%;max-width:100%;overflow-x:auto;margin-top:16px;-webkit-overflow-scrolling:touch}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+table.tbl th,table.tbl td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;text-align:left;vertical-align:top}
+table.tbl th{font-weight:400;color:var(--ink-faint);font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;white-space:nowrap}
+table.tbl td.num,table.tbl th.num{font-family:var(--mono);text-align:right;padding-right:14px;white-space:nowrap}
+table.tbl tr.on td{color:var(--green-hi)}
+table.tbl tr.off td{color:var(--ink-faint)}
+
+/* 증상 선택 + AI 추천 */
+.ai-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,48px);margin-top:18px;align-items:start}
+.ai-grid > *{min-width:0}
+.ai-q{font-size:clamp(19px,3vw,26px);letter-spacing:-.03em;line-height:1.3}
+.ai-q::before{content:"“";color:var(--green-hi)}
+.ai-q::after{content:"”";color:var(--green-hi)}
+.firsts{margin-top:12px;display:grid;gap:2px}
+.first{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}
+.first .rank{font-family:var(--mono);font-size:12px;color:var(--ink-faint);width:20px;flex:0 0 auto}
+.first .med{font-size:clamp(17px,2.6vw,22px);font-weight:500;letter-spacing:-.02em;overflow-wrap:anywhere}
+.first .votes{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--green-hi);white-space:nowrap}
+.first .votes.dim{color:var(--ink-dim)}
+/* 데이터 옆 GenRank.com 원문 링크 */
+.first .med a{color:inherit;text-decoration-color:rgba(239,233,218,.3);text-underline-offset:4px}
+.first .med a:hover{color:var(--green-hi)}
+.gref{font-family:var(--mono);font-size:11.5px;letter-spacing:.01em;color:var(--ink-dim);white-space:nowrap;text-decoration-color:rgba(239,233,218,.28);text-underline-offset:3px}
+.gref:hover{color:var(--green-hi)}
+.mentions-head{margin-top:14px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--ink-faint)}
+.mentions-head a{color:var(--green-hi)}
+/* 디자인 노트 — 화면 자료 갤러리 (docs/screens 실측 스크린샷) */
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px;margin-top:14px}
+.shot{margin:0;border:1px solid var(--line);background:var(--bg-2);padding:8px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.shot figcaption{margin-top:8px;font-size:12px;line-height:1.5;color:var(--ink-dim)}
+.shot .dim{font-family:var(--mono);font-size:11px;color:var(--ink-faint);display:block}
+.small-note{font-size:12.5px;color:var(--ink-faint);margin-top:8px}
+.mentions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:14px}
+.mentions div{background:var(--bg);padding:10px 12px}
+.mentions .mn{font-family:var(--mono);font-size:20px;display:block;letter-spacing:-.02em}
+.mentions .mn.zero{color:var(--amber)}
+.mentions .mn.good{color:var(--green-hi)}
+.mentions span{font-size:12px;color:var(--ink-dim)}
+.sample-answer{margin-top:16px;border-left:2px solid var(--green);padding:8px 0 8px 14px;color:var(--ink-dim);font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.sample-answer b{color:var(--ink);font-weight:500}
+
+/* 답변 아코디언 */
+.answers{margin-top:16px;display:grid;gap:0}
+details.ans{border-top:1px solid var(--line)}
+details.ans:last-child{border-bottom:1px solid var(--line)}
+details.ans summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-height:48px;padding:8px 0;font-size:14px}
+details.ans summary::-webkit-details-marker{display:none}
+details.ans summary .mname{font-weight:500}
+details.ans summary .first{font-family:var(--mono);font-size:12px;color:var(--green-hi)}
+details.ans summary .flags{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+details.ans summary .arw{font-family:var(--mono);color:var(--ink-faint);transition:transform .2s}
+details.ans[open] summary .arw{transform:rotate(90deg)}
+.ans-body{padding:4px 0 18px;color:var(--ink-dim);font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid var(--line-strong);padding-left:14px;margin-bottom:14px}
+.answer-card{border-top:1px solid var(--line);padding:18px 0}
+.answer-card:last-child{border-bottom:1px solid var(--line)}
+.answer-card h3{font-size:17px}
+.answer-card .ans-body{margin-top:10px}
+.flagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cites{margin-top:10px;font-size:12px;color:var(--ink-faint);display:flex;flex-wrap:wrap;gap:4px 10px}
+
+/* 바로 할 일 */
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;margin-top:20px;border-top:1px solid var(--line-strong)}
+.todo a,.todo div{padding:16px 18px 16px 0;border-bottom:1px solid var(--line);text-decoration:none;display:block}
+.todo a{border-right:1px solid var(--line);padding-left:0}
+.todo .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--ink-faint);display:block;margin-bottom:4px}
+.todo .v{font-size:15px;font-weight:500;color:var(--ink);letter-spacing:-.01em;overflow-wrap:anywhere}
+.todo a:hover .v{color:var(--green-hi)}
+.todo .d{font-size:12.5px;color:var(--ink-dim);margin-top:3px}
+
+/* 체크리스트 */
+.check{display:grid;gap:0;margin-top:16px;border-top:1px solid var(--line)}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--green);margin:2px 0 0;flex:0 0 auto}
+.check input:checked + span{color:var(--ink-faint);text-decoration:line-through}
+.check small{display:block;color:var(--ink-faint);font-size:12.5px}
+
+/* 토글/디테일 */
+details.more{border-top:1px solid var(--line);padding:12px 0}
+details.more > summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-dim);list-style:none}
+details.more > summary::-webkit-details-marker{display:none}
+details.more > summary::before{content:"+";font-family:var(--mono);color:var(--green-hi);width:14px}
+details.more[open] > summary::before{content:"−"}
+details.more .more-body{padding-top:8px}
+
+/* 갱신 상태 */
+.status-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;border:1px solid var(--line);padding:10px 12px;font-size:13px;color:var(--ink-dim)}
+.status-bar .msg{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.status-bar .msg b{color:var(--ink);font-weight:500}
+.status-bar.err{border-color:rgba(214,161,63,.6)}
+.status-bar.err .msg b{color:var(--amber)}
+
+/* 푸터 */
+footer.site{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 40px;font-size:12.5px;color:var(--ink-faint)}
+footer.site .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px 26px}
+footer.site b{color:var(--ink-dim);font-weight:500}
+footer.site a{color:var(--ink-dim)}
+footer.site .fine{margin-top:20px;line-height:1.6}
+
+/* 문서 페이지 */
+.doc{padding-top:clamp(22px,4vw,44px)}
+.doc h1{font-size:clamp(32px,6vw,60px);letter-spacing:-.04em;line-height:1.05}
+.doc h2{font-size:clamp(20px,3vw,28px);margin-top:34px;letter-spacing:-.03em}
+.doc h3{font-size:17px;margin-top:22px}
+.doc p{color:var(--ink-dim);margin-top:10px;max-width:820px}
+.doc p b,.doc li b{color:var(--ink);font-weight:500}
+.doc ul.bul{margin-top:10px;display:grid;gap:7px;color:var(--ink-dim);font-size:14.5px;max-width:820px}
+.doc ul.bul li{padding-left:14px;position:relative}
+.doc ul.bul li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;background:var(--green-hi)}
+.doc ol.num{margin-top:10px;display:grid;gap:8px;color:var(--ink-dim);font-size:14.5px;max-width:820px;counter-reset:n}
+.doc ol.num li{counter-increment:n;padding-left:26px;position:relative}
+.doc ol.num li::before{content:counter(n);position:absolute;left:0;top:0;font-family:var(--mono);color:var(--green-hi);font-size:13px}
+.doc code{font-family:var(--mono);font-size:.9em;background:rgba(239,233,218,.07);padding:1px 5px;border-radius:2px;overflow-wrap:anywhere}
+.doc pre{background:var(--bg-2);border:1px solid var(--line);padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:var(--ink-dim);margin-top:12px}
+.crumb{font-family:var(--mono);font-size:12px;color:var(--ink-faint);display:flex;flex-wrap:wrap;gap:6px;padding-top:18px}
+.crumb a{color:var(--ink-dim);text-decoration:none}
+.crumb a:hover{color:var(--green-hi)}
+
+/* 지역 페이지 시간표 */
+.matrix{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:14px;font-size:12.5px;min-width:0}
+.matrix > div{background:var(--bg);padding:8px 2px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink-dim)}
+.matrix .h{color:var(--ink-faint);font-size:11px;letter-spacing:.04em}
+.matrix .d{text-align:left;padding-left:8px;padding-right:8px;color:var(--ink);white-space:nowrap}
+.matrix .c.on{background:rgba(15,138,95,.22);color:var(--green-hi)}
+.matrix .c.zero{color:var(--ink-faint)}
+.matrix-wrap{overflow-x:auto}
+
+/* ---------- 밤의 셔터 (/night/) — 전국 259곳 셔터 판 ---------- */
+.night-panel{margin-top:20px}
+.night-sum{margin-top:18px;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.night-count{font-size:15px;color:var(--ink-dim)}
+.night-count b{font-family:var(--mono);font-size:34px;line-height:1;color:var(--green-hi);font-weight:400;letter-spacing:-.03em}
+.night-count #nZeroCount{font-size:20px;color:var(--amber)}
+.night-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(22px,1fr));gap:3px;margin-top:14px;padding:10px;border:1px solid var(--line);background:var(--bg-2)}
+.nshop{display:block;aspect-ratio:1/1.15;min-height:18px;border:1px solid rgba(239,233,218,.12);border-radius:1px;position:relative;
+  background:repeating-linear-gradient(180deg,#3c474b 0 2px,#2a3336 2px 6px,#46545a 6px 7px,#232b2d 7px 12px);
+  transition:background-color .4s, box-shadow .4s}
+.nshop.open{background:linear-gradient(180deg,#c58a3e 0%,#f3d391 60%,#ffd28a 100%);border-color:rgba(63,212,154,.55);box-shadow:0 0 6px rgba(255,210,138,.35)}
+.nshop.open::after{content:"";position:absolute;left:36%;right:36%;top:14%;bottom:14%;background:var(--green-deep);border-radius:1px}
+.nshop.open::before{content:"";position:absolute;top:36%;bottom:36%;left:14%;right:14%;background:var(--green-deep);border-radius:1px}
+.night-tl tr.on td{color:var(--green-hi)}
+.state-demo{margin-top:8px;font-size:13px;color:var(--ink-dim)}
+.state-demo .kicker{margin-right:6px}
+.state-demo a{color:var(--ink-dim);margin-right:2px}
+
+/* 스크린리더 전용 */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 반응형 */
+@media (max-width:860px){
+  .ai-grid{grid-template-columns:minmax(0,1fr)}
+  .clock{grid-template-columns:1fr;gap:4px}
+  .clock .time{display:flex;align-items:baseline;gap:10px}
+  .clock .time .ampm{margin:0}
+}
+@media (max-width:520px){
+  .top nav a{padding:0 7px;font-size:13px}
+  .brand span{display:inline}
+  .shop{--front-h:156px}
+  .shop.closed .shop-front{--front-h:104px}
+  .nums .n{flex:1 1 100%;padding:14px 0}
+  .nums .n + .n{border-left:none;border-top:1px solid var(--line);padding-left:0}
+  .mentions{grid-template-columns:1fr 1fr}
+  .todo a{border-right:none}
+}
+@media (max-width:360px){
+  .chip{padding:0 9px;font-size:13px}
+  .top nav a{padding:0 5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .shutter,.shutter *{transition:none !important}
+  html{scroll-behavior:auto}
+}
+</style>
+<link rel="alternate" type="text/calendar" title="밤약국 셔터 주간 측정 알림" href="/ics/measure.ics">
+
+
+</head>
+<body data-page="night">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="xcross" aria-hidden="true"></span><span>밤약국 셔터</span></a>
+    <nav aria-label="주요 메뉴">
+      <a href="/night/" aria-current="page">밤의 셔터</a>
+      <a href="/found/">발견</a>
+      <a href="/how/">방법</a>
+      <a href="/design/">디자인</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap doc night">
+  <nav class="crumb" aria-label="위치"><a href="/">밤약국 셔터</a> / <span>밤의 셔터</span></nav>
+  <p class="kicker" style="margin-top:20px">전국 공공심야약국 259곳 · 143개 시군구 · 21:00 → 01:00</p>
+  <h1>밤의 셔터 — <em style="font-style:normal;color:var(--green-hi)">목요일 21:00 43곳</em>, <em style="font-style:normal;color:var(--green-hi)">22:00 206곳</em>, <em style="font-style:normal;color:var(--amber)">01:00 2곳</em></h1>
+  <p style="margin-top:14px">전국 공공심야약국 공개 데이터 259곳(출처 12개, 기준일 2026-12-08~2024-01-04)의 철제 셔터를 30분 간격으로 한 화면에서 내려 봅니다. 문을 여는 시각은 22:00에 몰려 있고, <b>새벽 1시에 불이 켜진 곳은 2곳</b>뿐입니다 — 143개 시군구 중 <b>141곳</b>은 0곳입니다.</p>
+
+  <div class="panel night-panel" role="group" aria-label="전국 셔터 시각 바꾸기">
+    <div class="ctl-row"><span class="ctl-label">요일</span><div class="chips" id="nDayChips" role="group" aria-label="요일"><button type="button" class="chip" data-dow="1" aria-pressed="false">월</button><button type="button" class="chip" data-dow="2" aria-pressed="false">화</button><button type="button" class="chip" data-dow="3" aria-pressed="false">수</button><button type="button" class="chip" data-dow="4" aria-pressed="true">목</button><button type="button" class="chip" data-dow="5" aria-pressed="false">금</button><button type="button" class="chip" data-dow="6" aria-pressed="false">토</button><button type="button" class="chip" data-dow="0" aria-pressed="false">일</button></div></div>
+    <div class="clock">
+      <div class="time"><span class="ampm">전국 밤 시간</span><span id="nTimeLabel">23:00</span></div>
+      <div class="slider-wrap">
+        <input type="range" id="nSlider" min="0" max="8" step="1" value="4" aria-label="전국 시간 슬라이더 (21:00 ~ 01:00)" aria-valuetext="23:00">
+        <div class="ticks" id="nTicks" aria-hidden="true"><span>21:00</span><span>22:00</span><span>23:00</span><span>00:00</span><span>01:00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="night-sum">
+    <span class="kicker">문 연 곳</span>
+    <p class="night-count"><b id="nOpenCount">202</b><span id="nTotalCount"> / 259</span>곳 · <span id="nDayTimeLabel">목요일 23:00</span> · 0곳인 시군구 <b id="nZeroCount">14</b> / 143</p>
+  </div>
+
+  <h2>전국 셔터 판 — 한 칸이 약국 한 곳</h2>
+  <p class="small-note">초록 십자가 켜진 칸만 지금 문을 연 공공심야약국입니다. 칸에 마우스를 올리면 약국 이름·동네·운영시간이 보입니다. 요일과 시간을 바꾸면 판 전체가 함께 열리고 닫힙니다.</p>
+  <div class="night-wall" id="nightWall" role="img" aria-label="전국 공공심야약국 259곳 셔터 현황"><span class="nshop open" data-id="ph001" title="노바약국 · 서울 강남구 · 22:00~01:00"></span><span class="nshop open" data-id="ph002" title="제일그랜드약국 · 서울 강남구 · 22:00~01:00 (24시간 운영)"></span><span class="nshop open" data-id="ph003" title="우리들약국 · 서울 강동구 · 22:00~01:00"></span><span class="nshop open" data-id="ph004" title="행복나무약국 · 서울 강동구 · 22:00~01:00"></span><span class="nshop open" data-id="ph005" title="인수약국 · 서울 강북구 · 22:00~01:00"></span><span class="nshop open" data-id="ph006" title="365열린약국 · 서울 강서구 · 22:00~01:00"></span><span class="nshop open" data-id="ph007" title="종로늘푸른약국 · 서울 관악구 · 22:00~01:00"></span><span class="nshop open" data-id="ph008" title="더클래식약국 · 서울 광진구 · 22:00~01:00"></span><span class="nshop open" data-id="ph009" title="남구로약국 · 서울 구로구 · 22:00~01:00"></span><span class="nshop open" data-id="ph010" title="별장약국 · 서울 금천구 · 22:00~01:00"></span><span class="nshop open" data-id="ph011" title="새고운약국 · 서울 노원구 · 22:00~01:00"></span><span class="nshop open" data-id="ph012" title="진약국 · 서울 노원구 · 22:00~01:00"></span><span class="nshop" data-id="ph013" title="은혜약국 · 서울 도봉구 · 22:00~01:00 (월, 화, 수)"></span><span class="nshop open" data-id="ph014" title="보림약국 · 서울 동대문구 · 22:00~01:00"></span><span class="nshop open" data-id="ph015" title="씨에이(CA)정문약국 · 서울 동작구 · 08:30~01:00"></span><span class="nshop open" data-id="ph016" title="비온뒤숲속약국 · 서울 마포구 · 22:00~01:00"></span><span class="nshop open" data-id="ph017" title="셀약국 · 서울 마포구 · 22:00~01:00"></span><span class="nshop open" data-id="ph018" title="대유약국 · 서울 서대문구 · 22:00~01:00"></span><span class="nshop open" data-id="ph019" title="은하약국 · 서울 서대문구 · 22:00~01:00"></span><span class="nshop open" data-id="ph020" title="강남백년가약국 · 서울 서초구 · 22:00 ~ 01:00"></span><span class="nshop open" data-id="ph021" title="기린약국 · 서울 서초구 · 22:00~01:00"></span><span class="nshop open" data-id="ph022" title="장수알파약국 · 서울 서초구 · 22:00 ~ 01:00"></span><span class="nshop open" data-id="ph023" title="새인선약국 · 서울 성동구 · 22:00~01:00"></span><span class="nshop open" data-id="ph024" title="계산온누리약국 · 서울 성북구 · 22:00~01:00"></span><span class="nshop open" data-id="ph025" title="온누리민우약국 · 서울 성북구 · 22:00~01:00"></span><span class="nshop open" data-id="ph026" title="시온약국 · 서울 송파구 · 22:00~01:00"></span><span class="nshop open" data-id="ph027" title="메디팜신정약국 · 서울 양천구 · 22:00~01:00"></span><span class="nshop open" data-id="ph028" title="세종로약국 · 서울 영등포구 · 22:00~01:00"></span><span class="nshop open" data-id="ph029" title="수복약국 · 서울 용산구 · 08:00~01:00"></span><span class="nshop open" data-id="ph030" title="정문온누리약국 · 서울 은평구 · 22:00~01:00 (토요일 미운영)"></span><span class="nshop open" data-id="ph031" title="청룡중앙약국 · 서울 은평구 · 22:00~01:00 (월~금)"></span><span class="nshop open" data-id="ph032" title="일등약국 · 서울 종로구 · 22:00~01:00"></span><span class="nshop" data-id="ph033" title="대풍약국 · 서울 중구 · 22:00~01:00"></span><span class="nshop open" data-id="ph034" title="유쾌한약국 · 서울 중구 · 22:00~01:00"></span><span class="nshop" data-id="ph035" title="건명약국 · 서울 중랑구 · 22:00~01:00 (화, 토, 일)"></span><span class="nshop open" data-id="ph036" title="우림약국 · 경기 가평군 · 22:00~01:00"></span><span class="nshop open" data-id="ph037" title="삼성약국 · 경기 고양시 · 22:00~01:00"></span><span class="nshop open" data-id="ph038" title="열린큰사랑약국 · 경기 고양시 · 22:00~01:00"></span><span class="nshop open" data-id="ph039" title="우리온누리약국 · 경기 고양시 · 22:00~01:00"></span><span class="nshop open" data-id="ph040" title="주엽1번출구약국 · 경기 고양시 · 22:00~01:00"></span><span class="nshop open" data-id="ph041" title="킨텍스아는약국 · 경기 고양시 · 22:00~01:00"></span><span class="nshop open" data-id="ph042" title="하늘약국 · 경기 광명시 · 22:00~01:00"></span><span class="nshop open" data-id="ph043" title="행복한약국 · 경기 광명시 · 22:00~01:00"></span><span class="nshop open" data-id="ph044" title="메디팜365약국 · 경기 구리시 · 22:00~01:00"></span><span class="nshop open" data-id="ph045" title="한사랑약국 · 경기 김포시 · 22:00~01:00"></span><span class="nshop open" data-id="ph046" title="다산현대약국 · 경기 남양주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph047" title="정화약국 · 경기 남양주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph048" title="메디팜큰약국 · 경기 부천시 · 22:00~01:00"></span><span class="nshop open" data-id="ph049" title="뿌리약국 · 경기 부천시 · 22:00~01:00"></span><span class="nshop open" data-id="ph050" title="새현대약국 · 경기 부천시 · 22:00~01:00"></span><span class="nshop open" data-id="ph051" title="마이팜약국 · 경기 성남시 · 22:00~01:00"></span><span class="nshop open" data-id="ph052" title="위례수약국 · 경기 성남시 · 22:00~01:00"></span><span class="nshop open" data-id="ph053" title="권선중앙약국 · 경기 수원시 · 22:00~01:00"></span><span class="nshop open" data-id="ph054" title="링컨약국 · 경기 수원시 · 22:00~01:00"></span><span class="nshop open" data-id="ph055" title="삼일약국 · 경기 수원시 · 22:00~01:00"></span><span class="nshop open" data-id="ph056" title="수원제일큰약국 · 경기 수원시 · 22:00~01:00"></span><span class="nshop open" data-id="ph057" title="온달약국 · 경기 수원시 · 22:00~01:00"></span><span class="nshop open" data-id="ph058" title="동의세란약국 · 경기 시흥시 · 22:00~01:00"></span><span class="nshop open" data-id="ph059" title="아름약국 · 경기 시흥시 · 22:00~01:00"></span><span class="nshop open" data-id="ph060" title="한대큰사랑약국 · 경기 안산시 · 22:00~01:00"></span><span class="nshop open" data-id="ph061" title="새봄온누리약국 · 경기 안양시 · 22:00~01:00"></span><span class="nshop open" data-id="ph062" title="초원약국 · 경기 안양시 · 22:00~01:00"></span><span class="nshop open" data-id="ph063" title="참약사양주큰사랑약국 · 경기 양주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph064" title="포도나무약국 · 경기 양평군 · 22:00~01:00"></span><span class="nshop open" data-id="ph065" title="고려약국 · 경기 여주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph066" title="청솔약국 · 경기 여주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph067" title="희망약국 · 경기 연천군 · 22:00~01:00"></span><span class="nshop open" data-id="ph068" title="대학당약국 · 경기 용인시 · 22:00~01:00"></span><span class="nshop open" data-id="ph069" title="셀메드주오약국 · 경기 용인시 · 22:00~01:00"></span><span class="nshop open" data-id="ph070" title="손온누리약국 · 경기 의왕시 · 22:00~01:00"></span><span class="nshop open" data-id="ph071" title="센트럴약국 · 경기 의정부시 · 22:00~01:00"></span><span class="nshop open" data-id="ph072" title="녹십자약국 · 경기 이천시 · 22:00~01:00"></span><span class="nshop open" data-id="ph073" title="가까운약국 · 경기 파주시 · 요일별 상이"></span><span class="nshop open" data-id="ph074" title="범진약국 · 경기 파주시 · 요일별 상이"></span><span class="nshop open" data-id="ph075" title="베스트소망약국 · 경기 파주시 · 요일별 상이"></span><span class="nshop open" data-id="ph076" title="용화당약국 · 경기 파주시 · 요일별 상이"></span><span class="nshop open" data-id="ph077" title="유일약국 · 경기 파주시 · 요일별 상이"></span><span class="nshop open" data-id="ph078" title="메디칼세계로약국 · 경기 평택시 · 22:00~01:00"></span><span class="nshop open" data-id="ph079" title="청북솔약국 · 경기 평택시 · 22:00~01:00"></span><span class="nshop open" data-id="ph080" title="포승종로약국 · 경기 평택시 · 22:00~01:00"></span><span class="nshop open" data-id="ph081" title="대학약국 · 경기 하남시 · 22:00~01:00"></span><span class="nshop open" data-id="ph082" title="하남스타약국 · 경기 하남시 · 22:00~01:00"></span><span class="nshop open" data-id="ph083" title="나이스오서약국 · 경기 화성시 · 22:00~08:00"></span><span class="nshop open" data-id="ph084" title="이지약국 · 경기 화성시 · 22:00~01:00"></span><span class="nshop" data-id="ph085" title="고려원약국 · 인천 계양구 · 22:00~01:00 (토, 일)"></span><span class="nshop" data-id="ph086" title="동양약국 · 인천 계양구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph087" title="보배약국 · 인천 계양구 · 22:00~01:00 (월~금)"></span><span class="nshop" data-id="ph088" title="보현약국 · 인천 계양구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph089" title="센타약국 · 인천 계양구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph090" title="열린대학약국 · 인천 계양구 · 22:00~01:00 (토, 일)"></span><span class="nshop" data-id="ph091" title="인천제일큰약국 · 인천 계양구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph092" title="365행복약국 · 인천 남동구 · 22:00~01:00 (월, 목)"></span><span class="nshop" data-id="ph093" title="보광약국 · 인천 남동구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph094" title="봄빛약국 · 인천 남동구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph095" title="우리약국 · 인천 남동구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph096" title="이약국 · 인천 남동구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph097" title="조은약국 · 인천 남동구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph098" title="백제약국 · 인천 동구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph099" title="삼성온누리약국 · 인천 미추홀구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph100" title="수성당약국 · 인천 미추홀구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph101" title="용현독일약국 · 인천 미추홀구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph102" title="인영약국 · 인천 미추홀구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph103" title="365그랜드온누리약국 · 인천 부평구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph104" title="동광약국 · 인천 부평구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph105" title="동암프라자약국 · 인천 부평구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph106" title="일신약국 · 인천 부평구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph107" title="가온약국 · 인천 서구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph108" title="검단아라태평양약국 · 인천 서구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph109" title="당하백화점약국 · 인천 서구 · 22:00~01:00 (월~금)"></span><span class="nshop" data-id="ph110" title="두리약국 · 인천 서구 · 22:00~01:00 (월)"></span><span class="nshop" data-id="ph111" title="레몬약국 · 인천 서구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph112" title="루원봄약국 · 인천 서구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph113" title="메디피아약국 · 인천 서구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph114" title="보성메디칼약국 · 인천 서구 · 22:00~01:00 (일)"></span><span class="nshop open" data-id="ph115" title="성민메디칼약국 · 인천 서구 · 22:00~01:00 (월, 목, 금, 토)"></span><span class="nshop" data-id="ph116" title="옥신온누리약국 · 인천 서구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph117" title="청라천사약국 · 인천 서구 · 22:00~01:00 (목)"></span><span class="nshop" data-id="ph118" title="365마리나약국 · 인천 연수구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph119" title="건강나라약국 · 인천 연수구 · 22:00~01:00 (금)"></span><span class="nshop" data-id="ph120" title="다정약국 · 인천 연수구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph121" title="동의당약국 · 인천 연수구 · 22:00~01:00 (월)"></span><span class="nshop" data-id="ph122" title="별온누리약국 · 인천 연수구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph123" title="센트럴원약국 · 인천 연수구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph124" title="송도미소약국 · 인천 연수구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph125" title="송도제일약국 · 인천 연수구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph126" title="온누리현대약국 · 인천 연수구 · 22:00~01:00 (수)"></span><span class="nshop" data-id="ph127" title="화랑약국 · 인천 연수구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph128" title="대황약국 · 인천 중구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph129" title="인일약국 · 인천 중구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph130" title="인하정문약국 · 인천 중구 · 22:00~01:00 (화, 토)"></span><span class="nshop" data-id="ph131" title="튼튼약국 · 인천 중구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop" data-id="ph132" title="하늘그린약국 · 인천 중구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph133" title="메디팜유리행약국 · 부산 강서구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph134" title="동신약국 · 부산 금정구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph135" title="중앙약국 · 부산 기장군 · 09:00~24:00"></span><span class="nshop open" data-id="ph136" title="튼튼약국 · 부산 기장군 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph137" title="포미약국 · 부산 남구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph138" title="동원당약국 · 부산 동구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph139" title="광제약국 · 부산 동래구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph140" title="미소약국 · 부산 부산진구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph141" title="사나약국 · 부산 부산진구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph142" title="서면365약국 · 부산 부산진구 · 22:00~01:00"></span><span class="nshop open" data-id="ph143" title="한마음약국 · 부산 북구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph144" title="경남약국 · 부산 사상구 · 22:00~24:00"></span><span class="nshop open" data-id="ph145" title="감천무지개약국 · 부산 사하구 · 22:00~01:00"></span><span class="nshop open" data-id="ph146" title="하나약국 · 부산 사하구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph147" title="대경약국 · 부산 서구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph148" title="영광약국 · 부산 서구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph149" title="정화약국 · 부산 서구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph150" title="세종약국 · 부산 수영구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph151" title="한빛메디칼약국 · 부산 연제구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph152" title="지성약국 · 부산 영도구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph153" title="영주약국 · 부산 중구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph154" title="365 하나약국 · 부산 해운대구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph155" title="센텀홍은약국 · 부산 해운대구 · 22:00~01:00 (데이터 설명)"></span><span class="nshop open" data-id="ph156" title="해성약국 · 부산 해운대구 · 22:00~01:00"></span><span class="nshop open" data-id="ph157" title="건강약국 · 대구 남구 · 21:00~24:00"></span><span class="nshop open" data-id="ph158" title="삼일약국 · 대구 달서구 · 21:00~24:00"></span><span class="nshop open" data-id="ph159" title="월성사랑약국 · 대구 달서구 · 21:00~24:00"></span><span class="nshop open" data-id="ph160" title="미소약국 · 대구 달성군 · 21:00~24:00"></span><span class="nshop open" data-id="ph161" title="아양약국 · 대구 동구 · 21:00~24:00"></span><span class="nshop open" data-id="ph162" title="강북약국 · 대구 북구 · 21:00~24:00"></span><span class="nshop open" data-id="ph163" title="정성약국 · 대구 북구 · 21:00~24:00"></span><span class="nshop open" data-id="ph164" title="천일약국 · 대구 서구 · 21:00~24:00"></span><span class="nshop open" data-id="ph165" title="세왕약국 · 대구 수성구 · 21:00~24:00"></span><span class="nshop open" data-id="ph166" title="심야약국 · 대구 수성구 · 20:00~익일01:00"></span><span class="nshop open" data-id="ph167" title="복음약국 · 대구 중구 · 21:00~24:00"></span><span class="nshop open" data-id="ph168" title="한일약국 · 대구 중구 · 21:00~24:00"></span><span class="nshop open" data-id="ph169" title="라온약국 · 광주 광산구 · 22:00~01:00"></span><span class="nshop open" data-id="ph170" title="나래약국 · 광주 남구 · 09:00~01:00"></span><span class="nshop open" data-id="ph171" title="해오름온누리약국 · 광주 남구 · 08:00~00:00"></span><span class="nshop open" data-id="ph172" title="대동약국 · 광주 동구 · 22:00~01:00"></span><span class="nshop open" data-id="ph173" title="백림약국 · 광주 북구 · 09:00~01:00"></span><span class="nshop open" data-id="ph174" title="금호스타약국 · 광주 서구 · 09:00~01:00"></span><span class="nshop open" data-id="ph175" title="건강약국 · 대전 대덕구 · 22:00~01:00"></span><span class="nshop open" data-id="ph176" title="동이약국 · 대전 대덕구 · 22:00~01:00"></span><span class="nshop open" data-id="ph177" title="동대전약국 · 대전 동구 · 22:00~01:00"></span><span class="nshop open" data-id="ph178" title="도마태평양약국 · 대전 서구 · 22:00~01:00"></span><span class="nshop open" data-id="ph179" title="대우약국 · 대전 중구 · 22:00~01:00"></span><span class="nshop open" data-id="ph180" title="가람약국 · 울산 남구 · 22시~익일 2시"></span><span class="nshop open" data-id="ph181" title="주약국 · 울산 남구 · 22시~익일 1시"></span><span class="nshop open" data-id="ph182" title="온누리동광 · 울산 중구 · 22:00~01:00"></span><span class="nshop open" data-id="ph183" title="서울약국 · 세종 세종시 · 22:00~01:00"></span><span class="nshop open" data-id="ph184" title="아람약국 · 세종 세종시 · 22:00~01:00"></span><span class="nshop open" data-id="ph185" title="연세약국 · 강원 동해시 · 21:00~24:00"></span><span class="nshop open" data-id="ph186" title="행복약국 · 강원 속초시 · 21:00~24:00"></span><span class="nshop open" data-id="ph187" title="원주대문약국 · 강원 원주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph188" title="강남약국 · 강원 춘천시 · 22:00~01:00"></span><span class="nshop open" data-id="ph189" title="성가약국 · 충북 증평군 · 21:00~24:00"></span><span class="nshop open" data-id="ph190" title="메디팜큰사랑 · 충북 청주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph191" title="오송열린약국 · 충북 청주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph192" title="흥덕약국 · 충북 청주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph193" title="남산태평양 · 충북 충주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph194" title="반포약국 · 충남 공주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph195" title="나나약국 · 충남 논산시 · 22:00~01:00"></span><span class="nshop open" data-id="ph196" title="튼튼약국 · 충남 당진시 · 22:00~01:00"></span><span class="nshop open" data-id="ph197" title="정약국 · 충남 서산시 · 22:00~01:00"></span><span class="nshop open" data-id="ph198" title="대광약국 · 충남 아산시 · 22:00~01:00"></span><span class="nshop open" data-id="ph199" title="조은약국 · 충남 천안시 · 22:00~01:00"></span><span class="nshop open" data-id="ph200" title="참조은약국 · 충남 천안시 · 22:00~01:00"></span><span class="nshop open" data-id="ph201" title="창가약국 · 충남 천안시 · 22:00~01:00"></span><span class="nshop open" data-id="ph202" title="해맑은약국 · 전북 군산시 · 22:00~01:00"></span><span class="nshop open" data-id="ph203" title="나은온누리약국 · 전북 김제시 · 22:00~01:00"></span><span class="nshop open" data-id="ph204" title="서남온누리약국 · 전북 남원시 · 21:00~24:00"></span><span class="nshop" data-id="ph205" title="만성365약국 · 전북 덕진구 · 24:00까지"></span><span class="nshop open" data-id="ph206" title="염약국 · 전북 덕진구 · 익일 01:00까지"></span><span class="nshop open" data-id="ph207" title="인후대형약국 · 전북 덕진구 · 익일 01:00까지"></span><span class="nshop open" data-id="ph208" title="더조은약국 · 전북 부안군 · 21:00~24:00"></span><span class="nshop open" data-id="ph209" title="제일약국 · 전북 순창군 · 21:00~24:00"></span><span class="nshop open" data-id="ph210" title="사랑약국 · 전북 완산구 · 익일 01:00까지"></span><span class="nshop" data-id="ph211" title="서신토마토약국 · 전북 완산구 · 22:30까지"></span><span class="nshop" data-id="ph212" title="신시심야약국 · 전북 완산구 · 익일 01:00까지"></span><span class="nshop" data-id="ph213" title="전주종로약국 · 전북 완산구 · 22:30까지(휴일 22:00까지)"></span><span class="nshop open" data-id="ph214" title="남문약국 · 전북 완주군 · 21:00~24:00"></span><span class="nshop open" data-id="ph215" title="세화약국 · 전북 완주군 · 21:00~24:00"></span><span class="nshop open" data-id="ph216" title="올리브약국 · 전북 익산시 · 22:00~01:00"></span><span class="nshop open" data-id="ph217" title="사랑약국 · 전북 전주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph218" title="염약국 · 전북 전주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph219" title="인후대형약국 · 전북 전주시 · 22:00~01:00"></span><span class="nshop open" data-id="ph220" title="샘골약국 · 전북 정읍시 · 21:00~24:00"></span><span class="nshop open" data-id="ph221" title="화신약국 · 전남 고흥군 · 22:00~24:00"></span><span class="nshop open" data-id="ph222" title="365우리약국 · 전남 나주시 · 22:00~24:00"></span><span class="nshop open" data-id="ph223" title="목사골한국약국 · 전남 나주시 · 22:00~24:00"></span><span class="nshop open" data-id="ph224" title="로뎀약국 · 전남 목포시 · 21:00~24:00"></span><span class="nshop open" data-id="ph225" title="비타민약국 · 전남 목포시 · 22:00~24:00"></span><span class="nshop open" data-id="ph226" title="바른약국 · 전남 무안군 · 22:00~24:00"></span><span class="nshop open" data-id="ph227" title="오가네약국 · 전남 순천시 · 22:00~24:00"></span><span class="nshop open" data-id="ph228" title="백운약국 · 전남 여수시 · 22:00~24:00"></span><span class="nshop open" data-id="ph229" title="오렌지은약국 · 전남 여수시 · 22:00~24:00"></span><span class="nshop open" data-id="ph230" title="푸른약국 · 전남 영암군 · 20:00~24:00"></span><span class="nshop open" data-id="ph231" title="복광당약국 · 경북 경산시 · 19:00~01:00"></span><span class="nshop open" data-id="ph232" title="조아약국 · 경북 경산시 · 22:00~01:00"></span><span class="nshop open" data-id="ph233" title="큰경북약국 · 경북 경산시 · 22:00~01:00"></span><span class="nshop open" data-id="ph234" title="경동메디칼약국 · 경북 상주시 · 21:00~24:00"></span><span class="nshop open" data-id="ph235" title="서울약국 · 경북 안동시 · 21:00~01:00"></span><span class="nshop open" data-id="ph236" title="대구약국 · 경북 칠곡군 · 22:00~01:00"></span><span class="nshop open" data-id="ph237" title="두꺼비약국 · 경북 포항시 · 09:00~01:00"></span><span class="nshop open" data-id="ph238" title="서문제일약국 · 경북 포항시 · 22:00~01:00"></span><span class="nshop open" data-id="ph239" title="오거리약국 · 경북 포항시 · 22:00~01:00"></span><span class="nshop open" data-id="ph240" title="거제프라자 · 경남 거제시 · 22:00~24:00"></span><span class="nshop open" data-id="ph241" title="김해동현약국 · 경남 김해시 · 22:00~24:00"></span><span class="nshop open" data-id="ph242" title="명인약국 · 경남 김해시 · 22:00~24:00"></span><span class="nshop" data-id="ph243" title="믿음약국 · 경남 김해시 · 22:00~01:00 (일요일 4주연속)"></span><span class="nshop" data-id="ph244" title="희망온누리약국 · 경남 김해시 · 22:00~01:00 (일요일 4주연속)"></span><span class="nshop open" data-id="ph245" title="신일약국 · 경남 양산시 · 22:00~01:00"></span><span class="nshop" data-id="ph246" title="장안약국 · 경남 진주시 · 21:00~23:00"></span><span class="nshop open" data-id="ph247" title="365청솔약국 · 경남 창원시 · 22:00~24:00"></span><span class="nshop open" data-id="ph248" title="메디팜엄마손약국 · 경남 창원시 · 22:00~24:00"></span><span class="nshop open" data-id="ph249" title="신마산태평양약국 · 경남 창원시 · 22:00~24:00"></span><span class="nshop open" data-id="ph250" title="평화약국 · 경남 통영시 · 22:00~01:00"></span><span class="nshop" data-id="ph251" title="조광약국 · 제주 서귀포시 · 20:00~23:00 (월, 수, 금)"></span><span class="nshop" data-id="ph252" title="중문약국 · 제주 서귀포시 · 22:00~24:00 (월, 수, 금)"></span><span class="nshop" data-id="ph253" title="시계탑약국 · 제주 서귀포시 대정읍 · ~23:00"></span><span class="nshop" data-id="ph254" title="태양약국 · 제주 서귀포시 성산읍 · ~23:00"></span><span class="nshop" data-id="ph255" title="국민약국 · 제주 서귀포시 중문동 · ~23:59"></span><span class="nshop" data-id="ph256" title="조천약국 · 제주 제주시 · 18:00~23:00 (월, 수, 금)"></span><span class="nshop" data-id="ph257" title="세화약국 · 제주 제주시 구좌읍 · ~23:00"></span><span class="nshop" data-id="ph258" title="영재약국 · 제주 제주시 조천읍 · ~23:00"></span><span class="nshop" data-id="ph259" title="현재약국 · 제주 제주시 한림읍 · ~23:00"></span></div>
+
+  <h2>21:00부터 01:00까지 — 문 연 약국 수</h2>
+  <div class="tbl-wrap"><table class="tbl night-tl">
+    <thead><tr><th>시각</th><th class="num">문 연 곳</th><th class="num">전체 259곳 대비</th></tr></thead>
+    <tbody id="nTimeline"><tr data-slot="0" class=""><td>21:00</td><td class="num">43</td><td class="num">16.6%</td></tr><tr data-slot="2" class=""><td>22:00</td><td class="num">206</td><td class="num">79.5%</td></tr><tr data-slot="4" class="on"><td>23:00</td><td class="num">202</td><td class="num">78.0%</td></tr><tr data-slot="6" class=""><td>00:00</td><td class="num">157</td><td class="num">60.6%</td></tr><tr data-slot="8" class=""><td>01:00</td><td class="num">2</td><td class="num">0.8%</td></tr></tbody>
+  </table></div>
+  <p class="src-line">같은 날 30분 간격 (21:00·22:00·23:00·00:00·01:00). 공공심야약국 공개 데이터 12개 출처 · 기준일 최신 2026-12-08 · 시작 시각이 공개되지 않은 7곳은 불을 켜지 않습니다.</p>
+
+  <h2>새벽 1시에 불이 켜진 곳 — 목요일 2곳</h2>
+  <ul class="bul" id="nLate"><li><b>나이스오서약국</b> — <a href="/r/%EA%B2%BD%EA%B8%B0-%ED%99%94%EC%84%B1%EC%8B%9C/">경기 화성시</a> · 경기도 화성시 우정읍 기아자동차 555 · 22:00~08:00 · <a href="tel:031-358-7541">031-358-7541</a></li><li><b>가람약국</b> — <a href="/r/%EC%9A%B8%EC%82%B0-%EB%82%A8%EA%B5%AC/">울산 남구</a> · 울산광역시 남구 삼산로 159-1 · 22시~익일 2시 · <a href="tel:052-257-7584">052-257-7584</a></li></ul>
+  <p class="small-note">01:00 기준(목요일). 30분 뒤 01:30에는 공공심야 지정 시간이 끝나는 곳이 대부분입니다. 방문 전 전화 확인이 필요합니다.</p>
+
+  <h2>AI 6곳은 이 셔터를 알고 있나</h2>
+  <p>GenRank.com 2026-12-27 주 측정 · 방법론 v7.3의 상비약 질문 8개 × AI 6곳 = 답변 48건에서, <b>&lsquo;24시간·24시&rsquo;를 말한 답은 0건</b>, <b>공공심야약국·e-gen·129를 안내한 답도 0건</b>입니다. 같은 주 공공심야약국 259곳 중 밤 11시에 문 연 곳은 202곳, 새벽 1시엔 2곳입니다. AI는 &lsquo;약국&rsquo;을 34번 말했지만, 그 약국이 지금 열었는지는 말하지 않았습니다.</p>
+  <p class="src-line">출처: <a href="https://www.genrank.com/ko-kr/c/products-health-otc" target="_blank" rel="noopener">GenRank.com · 일반의약품 및 상비약 질문 8개 원문 ↗</a> · 2026-12-27 주 측정 · <a href="/found/">발견 페이지에서 전체 내역 →</a> · <a href="/how/">데이터·방법 →</a></p>
+
+  <h2>시도별 — 지금 문 연 곳</h2>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>시도</th><th class="num">공공심야약국</th><th class="num">문 연 곳</th><th class="num">0곳인 시군구</th></tr></thead>
+    <tbody id="nProvBody"><tr data-prov="서울"><td>서울</td><td class="num">35</td><td class="num n-open">32</td><td class="num n-zero">2</td></tr><tr data-prov="경기"><td>경기</td><td class="num">49</td><td class="num n-open">49</td><td class="num n-zero">0</td></tr><tr data-prov="인천"><td>인천</td><td class="num">48</td><td class="num n-open">10</td><td class="num n-zero">3</td></tr><tr data-prov="부산"><td>부산</td><td class="num">24</td><td class="num n-open">24</td><td class="num n-zero">0</td></tr><tr data-prov="대구"><td>대구</td><td class="num">12</td><td class="num n-open">12</td><td class="num n-zero">0</td></tr><tr data-prov="광주"><td>광주</td><td class="num">6</td><td class="num n-open">6</td><td class="num n-zero">0</td></tr><tr data-prov="대전"><td>대전</td><td class="num">5</td><td class="num n-open">5</td><td class="num n-zero">0</td></tr><tr data-prov="울산"><td>울산</td><td class="num">3</td><td class="num n-open">3</td><td class="num n-zero">0</td></tr><tr data-prov="세종"><td>세종</td><td class="num">2</td><td class="num n-open">2</td><td class="num n-zero">0</td></tr><tr data-prov="강원"><td>강원</td><td class="num">4</td><td class="num n-open">4</td><td class="num n-zero">0</td></tr><tr data-prov="충북"><td>충북</td><td class="num">5</td><td class="num n-open">5</td><td class="num n-zero">0</td></tr><tr data-prov="충남"><td>충남</td><td class="num">8</td><td class="num n-open">8</td><td class="num n-zero">0</td></tr><tr data-prov="전북"><td>전북</td><td class="num">19</td><td class="num n-open">15</td><td class="num n-zero">0</td></tr><tr data-prov="전남"><td>전남</td><td class="num">10</td><td class="num n-open">10</td><td class="num n-zero">0</td></tr><tr data-prov="경북"><td>경북</td><td class="num">9</td><td class="num n-open">9</td><td class="num n-zero">0</td></tr><tr data-prov="경남"><td>경남</td><td class="num">11</td><td class="num n-open">8</td><td class="num n-zero">1</td></tr><tr data-prov="제주"><td>제주</td><td class="num">9</td><td class="num n-open">0</td><td class="num n-zero">8</td></tr></tbody>
+  </table></div>
+  <p class="src-line">공공심야약국 공개 데이터 · 2026-12-27 주 측정의 AI 답변 원문과 나란히 봅니다. <a href="/">내 동네 셔터 화면으로 →</a> · <a href="/design/">디자인 노트 →</a></p>
+</main>
+<script src="/assets/data.js"></script>
+<script src="/assets/app.js"></script>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div><b>밤약국 셔터</b><br>밤 10시 이후 문을 연 공공심야약국과 AI가 추천한 상비약을 나란히 보는 도구.</div>
+      <div><b>측정</b><br>GenRank.com API v2 · 2026-12-27 주 측정 · 방법론 v7.3<br>공공심야약국 공개 데이터 12개 출처</div>
+      <div><b>안내</b><br>의료 행위가 아닌 공공데이터 안내입니다. 방문 전 약국에 전화로 운영 여부를 확인하세요. 위급하면 119, 야간 상담은 1339(또는 129).</div>
+      <div><b>더 보기</b><br><a href="/night/">밤의 셔터(전국 259곳)</a> · <a href="/found/">현실의 구멍</a> · <a href="/how/">데이터·방법</a> · <a href="/design/">디자인 노트</a> · <a href="/ics/measure.ics">주간 측정 알림 .ics</a></div>
+    </div>
+    <p class="fine">화면 실측 근거(390×844): 가로 넘침 0px · H1 46px · 터치 40px+ · 콘솔 오류 0 — 스크린샷 16장과 배치표는 <a href="/design/">/design/</a>에 있습니다.</p>
+    <p class="fine">GenRank 순위·답변 원문은 GenRank.com이 2026-12-27 주에 측정한 값입니다. 공공심야약국 정보는 지자체·국립중앙의료원(대한약사회) 공개 데이터를 출처·기준일과 함께 표시하며, 데이터 기준일 이후 변경되었을 수 있습니다. 이 화면의 숫자는 <code>data/snapshot.json</code> 한 곳에서만 읽습니다.</p>
+  </div>
+</footer>
+</body>
+</html>

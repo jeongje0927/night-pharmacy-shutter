@@ -22,7 +22,7 @@ import requests
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SNAP = os.path.join(ROOT, "data", "snapshot.json")
-STATUS = os.path.join(ROOT, "data", "refresh_status.json")
+STATUS = os.environ.get("NP_STATUS_PATH") or os.path.join(ROOT, "data", "refresh_status.json")
 BASE = os.environ.get("GENRANK_API_BASE", "https://www.genrank.com/api/v2").rstrip("/")
 KST = timezone(timedelta(hours=9))
 TIMEOUT = float(os.environ.get("GENRANK_TIMEOUT", "15"))

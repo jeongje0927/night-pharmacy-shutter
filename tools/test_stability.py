@@ -67,14 +67,19 @@ def main():
     r = client.get("/ics/measure.ics"); chk("ics 200", r.status_code == 200)
     r = client.get("/og/home.png"); chk("og 200", r.status_code == 200)
 
-    # 5) 스크립트 키 없음 처리
-    env = dict(os.environ); env.pop("GENRANK_API_KEY", None)
+    # 5) 스크립트 키 없음 처리 (상태 파일은 임시 경로로 기록해 저장소의 data/refresh_status.json 을 덮어쓰지 않는다)
+    import tempfile
+    _tmpdir = tempfile.mkdtemp(prefix="np_stab_")
+    _status_tmp = os.path.join(_tmpdir, "refresh_status.json")
+    env = dict(os.environ); env.pop("GENRANK_API_KEY", None); env["NP_STATUS_PATH"] = _status_tmp
     p = subprocess.run([sys.executable, os.path.join("tools", "weekly_refresh.py")], cwd=ROOT, env=env, capture_output=True, text=True)
     chk("weekly_refresh 키 없음 → exit 2", p.returncode == 2, (p.stderr or p.stdout).strip()[:60])
     p = subprocess.run([sys.executable, os.path.join("tools", "fetch_snapshot.py")], cwd=ROOT, env=env, capture_output=True, text=True)
     chk("fetch_snapshot 키 없음 → 안내 종료", p.returncode != 0 and "GENRANK_API_KEY" in (p.stdout + p.stderr))
-    st = json.load(open(os.path.join(ROOT, "data", "refresh_status.json"), encoding="utf-8"))
+    st = json.load(open(_status_tmp, encoding="utf-8"))
     chk("refresh_status 기록(denied)", st.get("state") == "denied")
+    repo_st = json.load(open(os.path.join(ROOT, "data", "refresh_status.json"), encoding="utf-8"))
+    chk("저장소 refresh_status.json 보존", repo_st.get("state") != "denied")
 
     # 6) UI 갱신 막대 (있으면)
     if "--ui" in sys.argv or os.environ.get("NP_UI_TEST") == "1":
@@ -110,6 +115,15 @@ def ui_test():
             # 재시도 버튼이 다시 활성화되는지
             disabled = await page.get_attribute("#refreshBtn", "disabled")
             chk("UI 재시도 버튼 재활성화", disabled is None)
+            # 정적 상태 화면 데모 (?demo=) — 같은 안내 컴포넌트
+            for demo, needle in (("empty", "빈 결과"), ("slow", "응답 지연"), ("error", "API 오류"), ("denied", "권한 거부")):
+                await page.goto("http://127.0.0.1:8129/how/?demo=" + demo, wait_until="networkidle")
+                txt = await page.inner_text("#refreshMsg")
+                chk(f"UI 상태 데모 {demo} → '{needle}'", needle in txt and "상태 예시" in txt, txt[:60])
+            # 빈 결과(0곳) 화면 — 문 연 약국이 없는 동네·시간
+            await page.goto("http://127.0.0.1:8129/?r=%EA%B2%BD%EB%82%A8-%EC%A7%84%EC%A3%BC%EC%8B%9C&d=4&t=23:00&s=headache", wait_until="networkidle")
+            etxt = await page.inner_text("#streetEmpty")
+            chk("UI 빈 결과 0곳 안내", "0곳" in etxt and "문을 엽니다" in etxt, etxt[:60])
             await b.close()
 
     asyncio.run(run())
