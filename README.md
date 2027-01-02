@@ -63,7 +63,7 @@ GENRANK_API_KEY="$GENRANK_API_KEY" python3 tools/weekly_refresh.py
 ## 주간 자동 갱신
 
 - **`.github/workflows/weekly.yml`** — `schedule: cron "0 23 * * 0"`(매주 월요일 08:00 KST) + `workflow_dispatch`. `python3 tools/weekly_refresh.py` → `/runs`로 최신 완료 주 확인 → 새 주면 원자료 수집·스냅샷·`site_build.py`·`make_og.py` → 바뀐 `data/`·`dist/` 커밋. 저장소 시크릿 **`GENRANK_API_KEY`** 필요(미설정 시 exit 2로 끝나고 스냅샷은 유지).
-- **마지막 갱신 확인 기록** `data/refresh_status.json` (화면에서 `/refresh_status.json`): `2026-12-31 06:55:48 KST · state ok · week 2026-12-27 · snapshot_week 2026-12-27 — 최신 완료 주 2026-12-27, 스냅샷과 같아 변경 없음`.
+- **마지막 갱신 확인 기록** `data/refresh_status.json` (화면에서 `/refresh_status.json`): `2027-01-02 12:53:14 KST · state ok · week 2026-12-27 · snapshot_week 2026-12-27 — 최신 완료 주 2026-12-27, 스냅샷과 같아 변경 없음`(실제 `/runs` 1회 호출, 0.38s).
 - `/how/` 의 ‘스냅샷 갱신과 캐시’ 절에 같은 기록과 워크플로 경로를 적었습니다.
 
 ## 빈 결과 · 느린 응답 · 오류 화면
@@ -247,5 +247,5 @@ work_night_pharmacy/
 - **공공심야약국 전국 최신 통합 목록은 없음**: 2026 지자체 최신본 45개 시군구 + 2024-01 대한약사회 전국 목록 165곳. 2024년 정보는 바뀌었을 수 있어 기준일을 노출하고 전화 확인을 안내.
 - **E-Gen 심야운영약국 전국 CSV**는 이 환경에서 연결 불가(timeout)로 쓰지 않았고, data.go.kr 전국 약국 OpenAPI는 인증키가 필요해 미사용.
 - 공휴일 운영·실시간 영업 여부는 데이터에 없어 요일·시각 계산만 합니다.
-- **주간 자동 갱신**은 `.github/workflows/weekly.yml`에 있고, 실제 실행에는 저장소 시크릿 `GENRANK_API_KEY`가 필요합니다. 마지막 로컬 확인 기록은 `data/refresh_status.json`(2026-12-31 06:55 KST, state ok, 최신 주 2026-12-27 = 스냅샷).
+- **주간 자동 갱신**은 `.github/workflows/weekly.yml`에 있고, 실제 실행에는 저장소 시크릿 `GENRANK_API_KEY`가 필요합니다. 마지막 로컬 확인 기록은 `data/refresh_status.json`(2027-01-02 12:53 KST, state ok, 최신 주 2026-12-27 = 스냅샷).
 - **배포**: GitHub `jeongje0927/night-pharmacy-shutter`(public) → Vercel 프로젝트 `night-pharmacy-shutter`(Preset Other · `vercel.json`의 `outputDirectory: dist` · `trailingSlash: true`). GitHub main에 푸시하면 Vercel이 `dist/`를 그대로 프로덕션으로 재배포합니다. `dist/refresh_status.json`은 마지막 확인 기록의 복사본이며 `/api/refresh`는 로컬 `app.py` 전용입니다.

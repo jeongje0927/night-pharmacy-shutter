@@ -476,7 +476,7 @@ footer.site .fine{margin-top:20px;line-height:1.6}
   <ul class="bul">
     <li>원자료는 <code>data/raw/&lt;측정 주&gt;/</code>에 주별로 저장하고, 정규화 결과는 <code>data/snapshot.json</code>에 둡니다. 새 주가 오면 폴더가 하나 늘고 이전 주는 남습니다.</li>
     <li>자동 갱신: <code>.github/workflows/weekly.yml</code> — GitHub Actions <code>schedule: cron "0 23 * * 0"</code>(매주 월요일 08:00 KST)와 <code>workflow_dispatch</code>. 1) <code>python3 tools/weekly_refresh.py</code>가 <code>/runs</code>에서 최신 완료 주를 확인하고, 2) 새 주면 질문·결과·순위를 다시 받고(<code>tools/fetch_snapshot.py</code>) 스냅샷·정적 페이지·OG를 재생성해 3) 바뀐 파일을 커밋합니다. 저장소 시크릿 <code>GENRANK_API_KEY</code>가 필요하며, 키는 환경변수로만 읽습니다.</li>
-    <li><b>마지막 갱신 확인 기록</b> (<code>data/refresh_status.json</code> · 화면에서 <code>/refresh_status.json</code>): <b>2026-12-31 06:55:48 KST</b> · state <b>ok</b> · 주 <b>2026-12-27</b> — 최신 완료 주 2026-12-27 — 스냅샷과 같아 변경 없음.</li>
+    <li><b>마지막 갱신 확인 기록</b> (<code>data/refresh_status.json</code> · 화면에서 <code>/refresh_status.json</code>): <b>2027-01-02 12:53:14 KST</b> · state <b>ok</b> · 주 <b>2026-12-27</b> — 최신 완료 주 2026-12-27 — 스냅샷과 같아 변경 없음.</li>
     <li>지연·오류·권한 거부·빈 결과일 때: 화면은 저장된 스냅샷을 그대로 보여 주고, 갱신 상태 막대에 각각에 맞는 안내와 <b>재시도</b> 버튼을 띄웁니다(아래에서 실제로 눌러 볼 수 있습니다). 정적 호스팅에서는 <code>/refresh_status.json</code>을 읽어 같은 상태를 보여 줍니다.</li>
   </ul>
   <div class="status-bar" id="refreshBar" role="status" aria-live="polite">

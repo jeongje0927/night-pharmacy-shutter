@@ -23,9 +23,10 @@
 - 없는 페이지 → 404 + 안내 HTML(`/404.html`, noindex).
 - `/api/status` · `/ics/measure.ics` · `/og/home.png` 모두 200.
 
-## 실제 API로 확인한 것 (2026-12-31)
+## 실제 API로 확인한 것 (2027-01-02 · 2026-12-31)
 
-- `GENRANK_API_KEY` 환경변수 → `tools/weekly_refresh.py --check-only` : "최신 완료 주 2026-12-27 · 스냅샷 주 2026-12-27 · 0.31s → 변경 없음" (exit 0). 결과는 `data/refresh_status.json` 에 남아 있고 `/how/`·README에 표시.
+- 2027-01-02: `GENRANK_API_KEY` 환경변수 → `tools/weekly_refresh.py --check-only` : "최신 완료 주 2026-12-27 · 스냅샷 주 2026-12-27 · 0.38s → 최신 완료 주 2026-12-27 — 스냅샷과 같아 변경 없음" (exit 0). `data/refresh_status.json` checked_at `2027-01-02T12:53:14+09:00`.
+- 2026-12-31: `tools/weekly_refresh.py --check-only` : 최신 완료 주 2026-12-27 · 0.31s → 변경 없음 (exit 0).
 - `tools/fetch_snapshot.py --force` : 호출 34회 + 질문 결과 251건, `data/raw/2026-12-27/` 재수집 성공 → `build_snapshot.py` 재실행 후 수치 동일(48답변·약국 34·24시간 0).
 - API 키 값은 어떤 출력·파일·HTML에도 기록하지 않음(`source_check`에서 `grk_`·`Bearer ` 패턴 0건).
 - 주간 자동 갱신: `.github/workflows/weekly.yml` — cron `0 23 * * 0`(월 08:00 KST) + `workflow_dispatch`, `GENRANK_API_KEY`는 저장소 시크릿.
