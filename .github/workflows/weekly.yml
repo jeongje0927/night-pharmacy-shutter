@@ -1,0 +1,46 @@
+name: weekly-genrank-refresh
+
+# GenRank.com 측정 주는 매주 일요일에 시작한다.
+# 매주 월요일 08:00 KST(일요일 23:00 UTC)에 /runs 를 확인하고, 새 주가 완료됐으면
+# 원자료 수집 → 스냅샷 → 정적 페이지 → OG 이미지 재생성 → 커밋까지 한다.
+on:
+  schedule:
+    - cron: "0 23 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-genrank-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check latest GenRank week and refresh snapshot/site if new
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python3 tools/weekly_refresh.py
+
+      - name: Commit updated snapshot and static build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data dist
+          if git diff --cached --quiet; then
+            echo "No changes — snapshot already on the latest week."
+          else
+            git commit -m "chore: weekly GenRank refresh ($(date -u +%F))"
+            git push
+          fi
